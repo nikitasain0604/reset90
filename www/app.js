@@ -121,7 +121,7 @@
     const date = C.dateFor(state.start, selectedDay - 1);
     const stats = C.dayStats(state, selectedDay);
     const writable = canLog();
-    $('#selected-date').textContent = `DAY ${selectedDay} / ${dateLabel(date, { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}`;
+    $('#selected-date').textContent = `DAY ${selectedDay} · ${dateLabel(date, { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()}`;
     $('#selected-heading').textContent = selectedDay === C.elapsed(state.start) && C.localDate(date) === C.localDate() ? 'Your daily rituals' : `Day ${selectedDay} rituals`;
     $('#previous-day').disabled = selectedDay === 1;
     $('#next-day').disabled = selectedDay === 90;
@@ -236,6 +236,57 @@
       return `<div class="breakdown-row"><div class="breakdown-title">${icon(habit.icon)}<span>${escape(habit.name)}</span></div><div class="breakdown-track" role="meter" aria-label="${escape(habit.name)} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></div><div class="breakdown-score">${percent}%<small>${done}/${stats.elapsed} days</small></div></div>`;
     }).join('');
   }
+  const WIDGET_STYLE_KEY = 'reset90.widget_style.v1';
+  let activeWidgetStyle = 'obsidian';
+  try {
+    const savedStyle = localStorage.getItem(WIDGET_STYLE_KEY);
+    if (['obsidian', 'sage', 'midnight', 'sunset'].includes(savedStyle)) activeWidgetStyle = savedStyle;
+  } catch {}
+  function buildWidgetCardHtml(style, data) {
+    const { dayNum, dayPad, done, total, pct, streak, nextHabit, miniHabits } = data;
+    if (style === 'sage') {
+      const circ = 2 * Math.PI * 28;
+      const offset = (circ * (1 - pct / 100)).toFixed(2);
+      return `<article class="widget-card w-sage">
+        <header class="aw-head"><span class="aw-brand">RESET 90<span class="aw-dot">.</span></span><span class="aw-day-pill">DAY ${dayPad} / 90</span></header>
+        <div class="w-sage-body">
+          <div class="w-sage-ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="trk" cx="36" cy="36" r="28"></circle><circle class="val" cx="36" cy="36" r="28" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset}"></circle></svg><span>${pct}%</span></div>
+          <div class="w-sage-copy"><strong>${escape(nextHabit ? nextHabit.name : 'All locked in!')}</strong><small>${done}/${total} done · ${streak}d streak</small></div>
+        </div>
+        <footer class="aw-foot"><span class="aw-cta">${nextHabit ? 'UP NEXT · TAP TO LOG →' : 'DAY COMPLETE · SHARE →'}</span></footer>
+      </article>`;
+    }
+    if (style === 'midnight') {
+      const itemsHtml = miniHabits.map(h => `<div class="w-mid-item ${h.done ? 'is-done' : ''}"><span class="w-mid-check">${h.done ? '✓' : ''}</span><span>${escape(h.name)}</span></div>`).join('');
+      return `<article class="widget-card w-midnight">
+        <div class="w-mid-top"><div class="w-mid-day">Day ${dayPad}<small>/ 90</small></div><span class="aw-streak-pill">${streak}D STREAK</span></div>
+        <div class="w-mid-list">${itemsHtml}</div>
+        <footer class="aw-foot"><span class="aw-cta">${done}/${total} DONE · ${pct}%</span><span class="aw-cta">RESET 90 →</span></footer>
+      </article>`;
+    }
+    if (style === 'sunset') {
+      const msg = pct === 100 ? 'Unstoppable. Day locked in!' : pct >= 50 ? 'Past halfway — finish strong.' : 'One promise starts momentum.';
+      return `<article class="widget-card w-sunset">
+        <header class="aw-head"><span class="aw-brand">RESET 90<span class="aw-dot">.</span></span><span class="w-sun-badge">🔥 ${streak}D STREAK</span></header>
+        <div class="w-sun-hero"><div class="w-sun-pct">${pct}<small>%</small></div><span class="aw-day-pill">DAY ${dayPad}/90</span></div>
+        <div class="w-sun-bar"><span style="width:${pct}%"></span></div>
+        <footer class="aw-foot"><span class="w-sun-msg">${msg}</span><span class="aw-cta">${done}/${total}</span></footer>
+      </article>`;
+    }
+    // Default: Obsidian 90-dot Matrix
+    const dots = Array.from({ length: 90 }, (_, idx) => {
+      const d = idx + 1;
+      const st = C.dayStats(state, d);
+      const cls = d === dayNum ? 'is-now' : d < dayNum && st.percent === 100 ? 'is-done' : d < dayNum && st.done > 0 ? 'is-partial' : '';
+      return `<span class="w-matrix-dot ${cls}"></span>`;
+    }).join('');
+    return `<article class="widget-card w-obsidian">
+      <header class="aw-head"><span class="aw-brand">RESET 90<span class="aw-dot">.</span></span><span class="aw-streak-pill">${streak}D STREAK</span></header>
+      <div class="aw-metrics"><div class="aw-ratio-block"><strong>DAY ${dayPad} / 90</strong><span>${done}/${total} HABITS LOGGED</span></div><span class="aw-pct">${pct}%</span></div>
+      <div class="w-matrix-grid" aria-hidden="true">${dots}</div>
+      <footer class="aw-foot"><span class="aw-cta">90-DOT MATRIX</span><span class="aw-cta" style="color:#ff3b30">TAP TO LOG →</span></footer>
+    </article>`;
+  }
   function syncNativeAndPreviewWidget() {
     const dayNum = Math.max(1, C.elapsed(state.start));
     const stats = C.dayStats(state, dayNum);
@@ -244,16 +295,33 @@
     const done = stats.done;
     const pct = stats.percent;
     const streak = overall.streak;
+    const dayEntries = state.entries[dayNum] || {};
+    const nextHabit = state.habits.find(h => dayEntries[h.id] !== 'done' && dayEntries[h.id] !== 'rescue') || null;
+    const miniHabits = state.habits.slice(0, 3).map(h => ({
+      name: h.name,
+      done: dayEntries[h.id] === 'done' || dayEntries[h.id] === 'rescue'
+    }));
+    const data = { dayNum, dayPad: String(dayNum).padStart(2, '0'), done, total, pct, streak, nextHabit, miniHabits };
 
-    if ($('#widget-day')) {
-      $('#widget-day').textContent = `DAY ${String(dayNum).padStart(2, '0')} / 90`;
-      $('#widget-ratio').textContent = `${done}/${total}`;
-      $('#widget-streak').textContent = `${streak}D STREAK`;
-      $('#widget-pct').textContent = `${pct}%`;
-      $('#widget-progress-fill').style.width = `${pct}%`;
-      const dotsCount = Math.min(10, total);
-      const doneDots = total ? Math.round((done / total) * dotsCount) : 0;
-      $('#widget-dots').innerHTML = Array.from({ length: dotsCount }, (_, idx) => `<span class="${idx < doneDots ? 'is-done' : ''}"></span>`).join('');
+    const stageSlot = $('#widget-stage-slot');
+    const stage = document.querySelector('.phone-stage');
+    if (stageSlot) stageSlot.innerHTML = buildWidgetCardHtml(activeWidgetStyle, data);
+    if (stage) stage.dataset.wallpaper = activeWidgetStyle;
+    document.querySelectorAll('[data-widget-style]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.widgetStyle === activeWidgetStyle);
+    });
+    const gallery = $('#widget-gallery');
+    if (gallery) {
+      const options = [
+        ['obsidian', 'Obsidian Matrix', 'Nothing OS'],
+        ['sage', 'Sage Ring', 'Botanical Glass'],
+        ['midnight', 'Midnight Focus', 'Checklist'],
+        ['sunset', 'Sunset Acid', 'Gen-Z Glow']
+      ];
+      gallery.innerHTML = options.map(([id, title, tag]) => `<button type="button" class="widget-option ${id === activeWidgetStyle ? 'active' : ''}" data-widget-pick="${id}">
+        <div class="widget-option-meta"><span>${title}</span><span class="muted">${tag}</span></div>
+        ${buildWidgetCardHtml(id, data)}
+      </button>`).join('');
     }
     try {
       const widgetPlugin = window.Capacitor?.Plugins?.Reset90Widget;
@@ -263,7 +331,8 @@
           done,
           total,
           streak,
-          blueprint: state.blueprint || 'personal'
+          blueprint: state.blueprint || 'personal',
+          style: activeWidgetStyle
         });
       }
     } catch {}
@@ -824,18 +893,18 @@
     const current = document.documentElement.getAttribute('data-theme');
     applyTheme(current === 'dark' ? 'light' : 'dark');
   });
+  function setWidgetStyle(style) {
+    if (!['obsidian', 'sage', 'midnight', 'sunset'].includes(style)) return;
+    activeWidgetStyle = style;
+    try { localStorage.setItem(WIDGET_STYLE_KEY, style); } catch {}
+    syncNativeAndPreviewWidget();
+  }
   document.querySelectorAll('[data-widget-style]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const style = btn.dataset.widgetStyle === 'sage' ? 'sage' : 'obsidian';
-      document.querySelectorAll('[data-widget-style]').forEach(item => item.classList.toggle('active', item === btn));
-      const preview = $('#android-widget-preview');
-      const stage = document.querySelector('.phone-stage');
-      if (preview) {
-        preview.classList.toggle('style-obsidian', style === 'obsidian');
-        preview.classList.toggle('style-sage', style === 'sage');
-      }
-      if (stage) stage.dataset.wallpaper = style;
-    });
+    btn.addEventListener('click', () => setWidgetStyle(btn.dataset.widgetStyle));
+  });
+  $('#widget-gallery')?.addEventListener('click', event => {
+    const card = event.target.closest('[data-widget-pick]');
+    if (card) setWidgetStyle(card.dataset.widgetPick);
   });
   function syncSoundButton() {
     const btn = $('#sound-toggle');

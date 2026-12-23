@@ -51,7 +51,10 @@
         <div class="stat"><span class="stat-icon yellow"><i data-lucide="flag"></i></span><div><span class="stat-label">Journey progress</span><strong id="stat-days">1<span>/ 90 days</span></strong><span class="stat-detail" id="end-date"></span></div></div>
       </section>
       <section id="today-view" class="view">
-        <div class="daily-layout"><section class="daily-main"><div class="section-heading"><div class="daily-heading-left"><div class="today-ring" id="today-ring" role="img" aria-label="Today's completion ring: 0%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="today-ring-track" cx="22" cy="22" r="18"></circle><circle class="today-ring-fill" id="today-ring-fill" cx="22" cy="22" r="18"></circle></svg><span id="today-ring-text">0%</span></div><div><div class="eyebrow" id="selected-date"></div><h2 id="selected-heading">Your daily rituals</h2></div></div><div class="day-nav"><button class="icon-button" id="previous-day" title="Previous day" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="today-button" id="go-today">Today</button><button class="icon-button" id="next-day" title="Next day" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div></div>
+        <div class="daily-layout"><section class="daily-main"><div class="daily-header">
+          <div class="daily-meta-row"><div class="eyebrow" id="selected-date"></div><div class="day-nav"><button class="icon-button" id="previous-day" title="Previous day" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="today-button" id="go-today">Today</button><button class="icon-button" id="next-day" title="Next day" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div></div>
+          <div class="daily-title-row"><div class="today-ring" id="today-ring" role="img" aria-label="Today's completion ring: 0%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="today-ring-track" cx="22" cy="22" r="18"></circle><circle class="today-ring-fill" id="today-ring-fill" cx="22" cy="22" r="18"></circle></svg><span id="today-ring-text">0%</span></div><h2 id="selected-heading">Your daily rituals</h2></div>
+        </div>
         <div class="week-strip" id="week-strip" aria-label="Choose a day"></div>
         <div class="habit-toolbar"><div class="category-tabs" role="group" aria-label="Filter habits" id="category-tabs"></div><div class="toolbar-right"><button type="button" class="category-tab" id="pending-filter" aria-pressed="false">Pending only</button><span class="habit-count" id="habit-count"></span></div></div>
         <div id="future-notice" class="notice" hidden>This day is still ahead. Your check-in opens on this date.</div>
@@ -65,34 +68,27 @@
       <section id="journey-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Your 90 little steps</h2></div><div class="legend"><span><span class="legend-dot done"></span>100%</span><span><span class="legend-dot partial"></span>In progress</span><span><span class="legend-dot missed"></span>Missed only</span></div></div><div id="journey-grid" class="journey-grid"></div><div class="milestones" id="milestones"></div></section>
       <section id="insights-view" class="view" hidden><div class="insight-layout"><section><div class="section-heading"><div><div class="eyebrow">CONSISTENCY OVER TIME</div><h2>Your weekly rhythm</h2></div></div><div id="weekly-chart" class="weekly-chart"></div><div class="chart-caption">Habit completion by challenge week · elapsed days only</div></section><section class="insight-summary"><h3>Your check-ins</h3><div id="checkin-summary"></div></section></div><div class="section-heading habit-breakdown-heading"><div><div class="eyebrow">HABIT BY HABIT</div><h2>Where you're growing</h2></div></div><div id="habit-breakdown" class="habit-breakdown"></div></section>
       <section id="widget-view" class="view" hidden>
-        <section class="widget-showcase" aria-label="Android home screen widget preview">
+        <section class="widget-showcase" aria-label="Android home screen widget studio">
           <div class="widget-showcase-head">
             <div>
-              <div class="eyebrow">ANDROID HOME SCREEN · 4×2 BENTO</div>
-              <h2>Live Home Screen Widget</h2>
-              <p class="muted small">Synced live with your check-ins. Long-press your Android home screen → Widgets → Reset 90.</p>
+              <div class="eyebrow">ANDROID HOME SCREEN · 4 STYLES</div>
+              <h2>Widget Studio</h2>
+              <p class="muted small">Pick your favorite look — synced live with your daily check-ins. Long-press home screen → Widgets → Reset 90.</p>
             </div>
             <div class="widget-style-switch" role="group" aria-label="Widget style">
-              <button type="button" class="category-tab active" data-widget-style="obsidian">Obsidian Bento</button>
-              <button type="button" class="category-tab" data-widget-style="sage">Sage Glass</button>
+              <button type="button" class="category-tab active" data-widget-style="obsidian">Matrix</button>
+              <button type="button" class="category-tab" data-widget-style="sage">Sage Ring</button>
+              <button type="button" class="category-tab" data-widget-style="midnight">Focus</button>
+              <button type="button" class="category-tab" data-widget-style="sunset">Sunset</button>
             </div>
           </div>
           <div class="phone-stage" data-wallpaper="obsidian">
             <div class="phone-statusbar"><span>09:41</span><span class="phone-status-icons">5G · 94%</span></div>
-            <article class="android-widget style-obsidian" id="android-widget-preview">
-              <header class="aw-head">
-                <span class="aw-brand">RESET 90<span class="aw-dot">.</span></span>
-                <span class="aw-day-pill" id="widget-day">DAY 01 / 90</span>
-              </header>
-              <div class="aw-metrics">
-                <div class="aw-ratio-block"><strong id="widget-ratio">0/10</strong><span>HABITS DONE</span></div>
-                <div class="aw-streak-block"><span class="aw-streak-pill" id="widget-streak">0D STREAK</span><span class="aw-pct" id="widget-pct">0%</span></div>
-              </div>
-              <div class="aw-progress-track" aria-hidden="true"><span class="aw-progress-fill" id="widget-progress-fill" style="width:0%"></span></div>
-              <footer class="aw-foot"><div class="aw-dots" id="widget-dots" aria-hidden="true"></div><span class="aw-cta">TAP TO LOG →</span></footer>
-            </article>
+            <div id="widget-stage-slot" class="widget-stage-slot"></div>
             <div class="phone-dock" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           </div>
+          <div class="widget-gallery-label eyebrow">ALL 4 WIDGET OPTIONS (TAP TO PREVIEW)</div>
+          <div id="widget-gallery" class="widget-gallery"></div>
         </section>
       </section>
       <footer class="page-footer"><span>90 days. A thousand small beginnings.</span><span>Made for your own pace.<i data-lucide="sprout"></i></span></footer>

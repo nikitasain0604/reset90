@@ -493,3 +493,136 @@ html,body{max-width:100%;overflow-x:hidden}
   .reflection textarea{min-height:108px;font-size:12.5px}
   .toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 }
+
+/* Daily Header Space Fix + 4 Distinct Gen-Z Home Screen Widgets */
+.daily-header{display:grid;gap:10px;margin-bottom:4px}
+.daily-meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.daily-meta-row .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.daily-title-row{display:flex;align-items:center;gap:12px}
+.daily-title-row h2{margin:0;white-space:nowrap;line-height:1.15}
+.today-ring{overflow:visible}
+.today-ring svg{overflow:visible}
+.habit-toolbar{align-items:center;gap:10px}
+.toolbar-right{flex-shrink:0;white-space:nowrap}
+.toolbar-right .category-tab{white-space:nowrap;flex-shrink:0}
+.habit-count{white-space:nowrap;flex-shrink:0}
+@media(max-width:740px){
+  .daily-meta-row .eyebrow{font-size:9px;letter-spacing:.09em}
+  .day-nav{gap:4px;flex-shrink:0}
+  .day-nav .icon-button{width:30px;height:30px;padding:0}
+  .day-nav .today-button{padding:0 10px;height:30px;font-size:11px}
+  .daily-title-row h2{font-size:21px}
+  .intro>.intro-actions .button{font-size:10px;padding:8px 4px;gap:4px}
+  .habit-toolbar{overflow-x:auto;scrollbar-width:none}
+  .habit-toolbar::-webkit-scrollbar{display:none}
+  .category-tabs{gap:12px;flex-wrap:nowrap}
+}
+
+/* 4-Style Widget Studio */
+.widget-style-switch{flex-wrap:wrap}
+.phone-stage[data-wallpaper="midnight"]{
+  background:radial-gradient(circle at 20% 10%,rgba(45,106,79,.42),transparent 52%),radial-gradient(circle at 80% 90%,rgba(19,34,28,.9),transparent 60%),linear-gradient(155deg,#080c0a 0%,#101915 60%,#060807 100%);
+}
+.phone-stage[data-wallpaper="sunset"]{
+  background:radial-gradient(circle at 18% 20%,rgba(255,90,60,.45),transparent 48%),radial-gradient(circle at 82% 82%,rgba(255,168,76,.28),transparent 50%),linear-gradient(155deg,#1d0d0c 0%,#140a0b 65%,#0b0607 100%);
+}
+.widget-stage-slot{display:flex;justify-content:center}
+.widget-card{
+  width:min(356px,100%);
+  border-radius:22px;
+  padding:16px 18px;
+  display:grid;
+  gap:11px;
+  font-family:var(--font);
+  position:relative;
+  overflow:hidden;
+}
+
+/* 1. Obsidian Dot Matrix (Nothing OS / Swiss Precision) */
+.widget-card.w-obsidian{
+  background:#0a0b0d;
+  color:#f5f5f7;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 20px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.w-matrix-grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;padding:4px 0}
+.w-matrix-dot{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.14)}
+.w-matrix-dot.is-done{background:#f5f5f7}
+.w-matrix-dot.is-partial{background:rgba(245,245,247,.5)}
+.w-matrix-dot.is-now{background:#ff3b30;box-shadow:0 0 8px rgba(255,59,48,.85)}
+
+/* 2. Sage Ring (Frosted Botanical / Calm Apple Fitness) */
+.widget-card.w-sage{
+  background:rgba(255,255,255,.72);
+  backdrop-filter:blur(22px) saturate(1.5);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);
+  color:#14221c;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 18px 36px rgba(20,34,28,.14);
+}
+.w-sage-body{display:flex;align-items:center;gap:16px}
+.w-sage-ring{position:relative;width:72px;height:72px;flex-shrink:0;display:grid;place-items:center}
+.w-sage-ring svg{width:72px;height:72px;transform:rotate(-90deg)}
+.w-sage-ring circle{fill:none;stroke-width:6.5}
+.w-sage-ring .trk{stroke:rgba(20,34,28,.1)}
+.w-sage-ring .val{stroke:#1f5c42;stroke-linecap:round}
+.w-sage-ring span{position:absolute;font-family:var(--mono);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.w-sage-copy{display:grid;gap:4px;min-width:0}
+.w-sage-copy strong{font-size:17px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-sage-copy small{font-size:11px;color:#4a5e54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 3. Midnight Focus (Editorial Serif + Live Mini Checklist) */
+.widget-card.w-midnight{
+  background:linear-gradient(145deg,#12221b 0%,#0b120f 100%);
+  color:#edf4f0;
+  border:1px solid rgba(82,183,136,.24);
+  box-shadow:0 20px 44px rgba(0,0,0,.48);
+}
+.w-mid-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.w-mid-day{font-family:'DM Serif Display',Georgia,serif;font-size:32px;line-height:1;font-weight:400}
+.w-mid-day small{font-family:var(--mono);font-size:11px;color:#8bb49d;margin-left:5px}
+.w-mid-list{display:grid;gap:5px}
+.w-mid-item{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#d6e5dc;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05)}
+.w-mid-item.is-done{color:#8bb49d;text-decoration:line-through}
+.w-mid-check{width:13px;height:13px;border-radius:50%;border:1.5px solid #52b788;display:inline-grid;place-items:center;font-size:8px;flex-shrink:0}
+.w-mid-item.is-done .w-mid-check{background:#52b788;color:#0b120f}
+
+/* 4. Sunset Acid (Bold Gen-Z Coral Glow) */
+.widget-card.w-sunset{
+  background:radial-gradient(circle at 90% 10%,rgba(255,90,60,.4),transparent 52%),linear-gradient(145deg,#2a1412 0%,#120a0c 100%);
+  color:#fff5f2;
+  border:1px solid rgba(255,107,74,.28);
+  box-shadow:0 20px 44px rgba(20,6,6,.55);
+}
+.w-sun-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.w-sun-pct{font-size:44px;line-height:.95;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#fff}
+.w-sun-pct small{font-size:16px;color:#ff8066;font-weight:600}
+.w-sun-badge{font-family:var(--mono);font-size:10px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(255,90,60,.2);border:1px solid rgba(255,107,74,.4);color:#ffb09c}
+.w-sun-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.w-sun-bar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff5a3c,#ffb347)}
+.w-sun-msg{font-size:11px;color:rgba(255,245,242,.74)}
+
+/* Gallery thumbnails below main stage */
+.widget-gallery-label{margin:20px 0 10px;color:var(--muted)}
+.widget-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.widget-option{
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:10px;
+  background:var(--paper);
+  text-align:left;
+  display:grid;
+  gap:8px;
+  cursor:pointer;
+  transition:border-color .15s,transform .15s;
+}
+.widget-option:hover{transform:translateY(-1px);border-color:var(--line-strong)}
+.widget-option.active{border-color:var(--green);background:var(--mint)}
+.widget-option-meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--ink)}
+.widget-option .widget-card{width:100%;padding:12px;border-radius:14px;gap:7px;pointer-events:none}
+.widget-option .w-sun-pct{font-size:28px}
+.widget-option .w-mid-day{font-size:22px}
+.widget-option .w-sage-ring,.widget-option .w-sage-ring svg{width:50px;height:50px}
+.widget-option .w-sage-ring span{font-size:10px}
+.widget-option .w-matrix-grid{gap:2px}
+@media(max-width:640px){.widget-gallery{grid-template-columns:1fr}}
