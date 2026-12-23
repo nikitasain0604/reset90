@@ -149,12 +149,14 @@
       const statusLabel = status === 'done' ? 'Done' : status === 'rescue' ? 'Mini' : status === 'missed' ? 'Missed' : '';
       return `<article class="habit-row" data-habit-row="${escape(habit.id)}" data-category="${escape(habit.category)}"><span class="habit-symbol">${icon(habit.icon)}</span><div class="habit-text"><h3>${escape(habit.name)}</h3><p>${escape(habit.target)}</p></div><span class="habit-status ${status || ''}">${statusLabel}</span><div class="status-buttons"><button class="status-button done" data-habit="${escape(habit.id)}" data-status="done" aria-label="${escape(habit.name)}: done" title="Tap or hold to lock in" aria-pressed="${status === 'done'}" ${writable ? '' : 'disabled'}>${icon('check')}</button><button class="status-button rescue" data-habit="${escape(habit.id)}" data-status="rescue" aria-label="${escape(habit.name)}: minimum viable habit" title="Mini / Rescue mode (keeps streak alive)" aria-pressed="${status === 'rescue'}" ${writable ? '' : 'disabled'}>${icon('shield')}</button><button class="status-button missed" data-habit="${escape(habit.id)}" data-status="missed" aria-label="${escape(habit.name)}: missed" title="Missed (click again to clear)" aria-pressed="${status === 'missed'}" ${writable ? '' : 'disabled'}>${icon('x')}</button></div></article>`;
     }).join('') : `<div class="notice">All habits in this view are locked in for today!</div>`;
-    $('#daily-donut').style.background = `conic-gradient(var(--green) ${stats.percent}%, var(--line) ${stats.percent}%)`;
-    $('#daily-percent').textContent = `${stats.percent}%`;
-    $('#daily-done').textContent = stats.done;
-    $('#daily-missed').textContent = stats.missed;
-    $('#daily-open').textContent = stats.unlogged;
-    $('#daily-message').textContent = stats.percent === 100 ? 'Every promise kept. Take this moment in.' : stats.done ? 'Little by little, you are showing up.' : stats.missed ? 'There is still room for a small win.' : 'A little intention goes a long way.';
+    if ($('#daily-donut')) {
+      $('#daily-donut').style.background = `conic-gradient(var(--green) ${stats.percent}%, var(--line) ${stats.percent}%)`;
+      $('#daily-percent').textContent = `${stats.percent}%`;
+      $('#daily-done').textContent = stats.done;
+      $('#daily-missed').textContent = stats.missed;
+      $('#daily-open').textContent = stats.unlogged;
+      $('#daily-message').textContent = stats.percent === 100 ? 'Every promise kept. Take this moment in.' : stats.done ? 'Little by little, you are showing up.' : stats.missed ? 'There is still room for a small win.' : 'A little intention goes a long way.';
+    }
     $('#daily-note').value = state.notes[selectedDay] || '';
     $('#daily-note').disabled = !writable;
     $('#note-status').textContent = state.notes[selectedDay] ? 'Saved on this device.' : 'Just for you · Stored locally.';
