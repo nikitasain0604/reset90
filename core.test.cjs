@@ -42,3 +42,27 @@ test('backups reject invalid dates, duplicate IDs and invalid status values', ()
   state.habits.push(state.habits[0]);
   assert.equal(core.validState(state), false);
 });
+
+test('blueprints provide valid 90-day sprint presets and applyBlueprint resets entries cleanly', () => {
+  const base = core.initialState();
+  base.entries[1] = { steps: 'done' };
+  base.notes[1] = 'old note';
+  for (const id of ['personal', 'exam', 'fitness', 'discipline']) {
+    assert.ok(core.BLUEPRINTS[id], `Missing blueprint: ${id}`);
+    const next = core.applyBlueprint(base, id);
+    assert.ok(next);
+    assert.equal(core.validState(next), true);
+    assert.equal(next.blueprint, id);
+    assert.deepEqual(next.entries, {});
+    assert.equal(next.start, base.start);
+  }
+  assert.equal(core.applyBlueprint(base, 'nonexistent'), null);
+});
+
+test('share card photo validation rejects oversized or non-image files', () => {
+  const share = require('./share-card.js');
+  assert.equal(share.validatePhotoFile({ type: 'image/png', size: 1024 }).ok, true);
+  assert.equal(share.validatePhotoFile({ type: 'image/svg+xml', size: 1024 }).ok, false);
+  assert.equal(share.validatePhotoFile({ type: 'text/html', size: 1024 }).ok, false);
+  assert.equal(share.validatePhotoFile({ type: 'image/jpeg', size: 11 * 1024 * 1024 }).ok, false);
+});

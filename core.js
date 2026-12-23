@@ -69,7 +69,82 @@
     }
     return Object.entries(state.notes).every(([day, note]) => /^([1-9]|[1-8][0-9]|90)$/.test(day) && typeof note === 'string' && note.length <= 5000);
   }
-  const api = { DAYS, localDate, dateFor, elapsed, initialState, dayStats, analytics, validState };
+  const BLUEPRINTS = {
+    personal: {
+      id: 'personal',
+      name: 'Personal Reset',
+      subtitle: 'Balanced daily habits for mind, body & self-care',
+      badge: 'DEFAULT',
+      habits: [
+        { id: 'steps', name: 'Move my body', target: '10,000 steps', category: 'Movement', icon: 'footprints' },
+        { id: 'skin', name: 'Skincare ritual', target: 'AM + PM routine', category: 'Self-care', icon: 'sparkles' },
+        { id: 'hair', name: 'Haircare', target: 'My daily hair routine', category: 'Self-care', icon: 'heart' },
+        { id: 'work', name: 'Focused office work', target: 'Finish my top 3 priorities', category: 'Mind', icon: 'briefcase-business' },
+        { id: 'sugar', name: 'No added sugar', target: 'A day without added sugar', category: 'Nutrition', icon: 'cherry' },
+        { id: 'junk', name: 'No junk food', target: 'Choose nourishing meals', category: 'Nutrition', icon: 'salad' },
+        { id: 'read', name: 'Read something', target: '30 minutes of reading', category: 'Mind', icon: 'book-open' },
+        { id: 'water', name: 'Stay hydrated', target: 'My personal water goal', category: 'Nutrition', icon: 'droplets' },
+        { id: 'sleep', name: 'Rest well', target: '7-9 hours of sleep', category: 'Self-care', icon: 'moon' },
+        { id: 'pause', name: 'A mindful moment', target: '10 minutes for myself', category: 'Mind', icon: 'flower-2' }
+      ]
+    },
+    exam: {
+      id: 'exam',
+      name: 'Exam Sprint (UPSC / JEE / NEET)',
+      subtitle: 'High-focus 90-day study & revision protocol',
+      badge: 'EXAM PREP',
+      habits: [
+        { id: 'deep_study', name: 'Deep study block', target: '6 hours distraction-free study', category: 'Mind', icon: 'book-open' },
+        { id: 'mcqs', name: 'Practice MCQs', target: 'Solve & review 50+ questions', category: 'Mind', icon: 'circle-check' },
+        { id: 'revision', name: 'Active revision', target: '60 minutes spaced repetition', category: 'Mind', icon: 'notebook-pen' },
+        { id: 'no_reels', name: 'Zero Reels & Shorts', target: 'No short-form scrolling today', category: 'Self-care', icon: 'lock-keyhole' },
+        { id: 'walk_break', name: 'Movement break', target: '30 minutes walk or stretch', category: 'Movement', icon: 'footprints' },
+        { id: 'sleep_exam', name: 'Recovery sleep', target: '7-8 hours consistent sleep', category: 'Self-care', icon: 'moon' }
+      ]
+    },
+    fitness: {
+      id: 'fitness',
+      name: '90-Day Body Reset',
+      subtitle: 'Strength, steps, hydration & clean nutrition',
+      badge: 'FITNESS',
+      habits: [
+        { id: 'workout', name: 'Training session', target: '45 minutes strength or cardio', category: 'Movement', icon: 'flame' },
+        { id: 'steps_fit', name: 'Daily step goal', target: '10,000 steps outdoors', category: 'Movement', icon: 'footprints' },
+        { id: 'protein', name: 'Clean protein meal', target: 'Hit daily protein target', category: 'Nutrition', icon: 'salad' },
+        { id: 'no_sugar_fit', name: 'Zero added sugar', target: 'Skip sugary drinks & snacks', category: 'Nutrition', icon: 'cherry' },
+        { id: 'hydration_fit', name: '3L Hydration', target: 'Drink 3 liters of water', category: 'Nutrition', icon: 'droplets' },
+        { id: 'sleep_fit', name: '8h Muscle recovery', target: 'Sleep on time every night', category: 'Self-care', icon: 'moon' }
+      ]
+    },
+    discipline: {
+      id: 'discipline',
+      name: 'Dopamine & 5AM Discipline',
+      subtitle: 'Cut distractions, wake early & build deep focus',
+      badge: 'DISCIPLINE',
+      habits: [
+        { id: 'wake_5am', name: '5:30 AM Wake-up', target: 'Up without snoozing alarm', category: 'Self-care', icon: 'sun' },
+        { id: 'sunlight', name: 'Morning sunlight & walk', target: '20 minutes outside', category: 'Movement', icon: 'footprints' },
+        { id: 'no_doom', name: 'Dopamine detox', target: 'No social media before 6 PM', category: 'Mind', icon: 'lock-keyhole' },
+        { id: 'deep_work', name: '90m Deep work', target: 'Single-task priority sprint', category: 'Mind', icon: 'briefcase-business' },
+        { id: 'read_disc', name: 'Read 20 pages', target: 'Non-fiction or skill book', category: 'Mind', icon: 'book-open' },
+        { id: 'journal_disc', name: 'Evening reset log', target: 'Reflect & plan tomorrow', category: 'Self-care', icon: 'notebook-pen' }
+      ]
+    }
+  };
+  function applyBlueprint(state, blueprintId, { start = state.start } = {}) {
+    const blueprint = BLUEPRINTS[blueprintId];
+    if (!blueprint) return null;
+    const next = {
+      version: 1,
+      start,
+      blueprint: blueprint.id,
+      notes: {},
+      entries: {},
+      habits: blueprint.habits.map(habit => ({ ...habit }))
+    };
+    return validState(next) ? next : null;
+  }
+  const api = { DAYS, localDate, dateFor, elapsed, initialState, dayStats, analytics, validState, BLUEPRINTS, applyBlueprint };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ResetCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -19,6 +19,8 @@
   let selectedDay = Math.max(1, C.elapsed(state.start));
   let category = 'All';
   let view = 'today';
+  let shareTemplate = 'obsidian';
+  let shareBgImage = null;
   let toastTimer;
   const dateLabel = (date, options) => date.toLocaleDateString(undefined, options);
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
@@ -238,8 +240,131 @@
     if (!confirm('Permanently remove every check-in, reflection and custom habit? Export a backup first.')) return;
     state = C.initialState(); storageAvailable = true; selectedDay = 1; category = 'All'; save(); renderManage(); render(); $('#start-date').value = state.start; toast('A fresh chapter starts today.');
   });
+  function openBlueprints() {
+    const list = $('#blueprint-list');
+    if (!list || !C.BLUEPRINTS) return;
+    const activeId = state.blueprint || 'personal';
+    list.innerHTML = Object.values(C.BLUEPRINTS).map(bp => {
+      const isActive = bp.id === activeId;
+      const pills = bp.habits.map(h => `<span class="blueprint-pill">${escape(h.name)}</span>`).join('');
+      return `<article class="blueprint-card ${isActive ? 'active' : ''}">
+        <div class="blueprint-head">
+          <div><h3>${escape(bp.name)}</h3><p class="muted small">${escape(bp.subtitle)}</p></div>
+          <span class="blueprint-badge">${escape(bp.badge)}</span>
+        </div>
+        <div class="blueprint-habits">${pills}</div>
+        <button type="button" class="button ${isActive ? 'secondary' : 'primary'}" data-apply-blueprint="${escape(bp.id)}">
+          ${isActive ? 'Reset to this blueprint' : 'Use this blueprint'}
+        </button>
+      </article>`;
+    }).join('');
+    $('#blueprint-dialog').showModal();
+  }
+  function renderSharePreview() {
+    const canvas = $('#share-preview');
+    if (!canvas || !window.ResetShareCard) return;
+    window.ResetShareCard.renderShareCard(canvas, {
+      state,
+      day: selectedDay,
+      template: shareTemplate,
+      bgImage: shareBgImage
+    });
+  }
+  function openShareCard() {
+    document.querySelectorAll('[data-share-template]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.shareTemplate === shareTemplate);
+    });
+    renderSharePreview();
+    $('#share-dialog').showModal();
+    icons();
+  }
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png');
+    });
+  }
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   window.addEventListener('hashchange', () => setView(location.hash.slice(1)));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  $('#blueprint-button')?.addEventListener('click', openBlueprints);
+  $('#share-button')?.addEventListener('click', openShareCard);
+  $('#blueprint-list')?.addEventListener('click', event => {
+    const btn = event.target.closest('[data-apply-blueprint]');
+    if (!btn) return;
+    const blueprintId = btn.dataset.applyBlueprint;
+    if (Object.keys(state.entries).length && !confirm('Switch blueprint? This replaces your current habit list and resets check-ins for a fresh 90-day sprint.')) return;
+    const next = C.applyBlueprint(state, blueprintId, { start: state.start });
+    if (!next) return;
+    state = next;
+    category = 'All';
+    save();
+    render();
+    $('#blueprint-dialog').close();
+    toast(`Blueprint applied: ${C.BLUEPRINTS[blueprintId].name}`);
+  });
+  document.querySelectorAll('[data-share-template]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      shareTemplate = btn.dataset.shareTemplate;
+      document.querySelectorAll('[data-share-template]').forEach(item => {
+        item.classList.toggle('active', item === btn);
+      });
+      renderSharePreview();
+    });
+  });
+  $('#share-bg-pick')?.addEventListener('click', () => $('#share-bg-file').click());
+  $('#share-bg-file')?.addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file || !window.ResetShareCard) return;
+    try {
+      shareBgImage = await window.ResetShareCard.loadImageFile(file);
+      $('#share-bg-clear').hidden = false;
+      renderSharePreview();
+    } catch (err) {
+      toast(err.message || 'Could not load photo.');
+    } finally {
+      event.target.value = '';
+    }
+  });
+  $('#share-bg-clear')?.addEventListener('click', () => {
+    shareBgImage = null;
+    $('#share-bg-clear').hidden = true;
+    renderSharePreview();
+  });
+  $('#share-download')?.addEventListener('click', async () => {
+    try {
+      const blob = await canvasToPngBlob($('#share-preview'));
+      downloadBlob(blob, `reset90-day-${selectedDay}-${shareTemplate}.png`);
+      toast('Story card PNG downloaded.');
+    } catch {
+      toast('Could not export Story card.');
+    }
+  });
+  $('#share-native')?.addEventListener('click', async () => {
+    try {
+      const blob = await canvasToPngBlob($('#share-preview'));
+      const filename = `reset90-day-${selectedDay}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({
+          files: [file],
+          title: 'Reset 90',
+          text: `Day ${selectedDay} / 90 on Reset 90 — reset90.co.in`
+        });
+      } else {
+        downloadBlob(blob, filename);
+        toast('Direct share not supported here — PNG downloaded instead.');
+      }
+    } catch (err) {
+      if (err && err.name !== 'AbortError') toast('Could not share Story card.');
+    }
+  });
   setView(location.hash.slice(1));
   if (startupMessage) { $('#save-status').textContent = 'Not saved - export a backup'; toast(startupMessage); }
 })();
