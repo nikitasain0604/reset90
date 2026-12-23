@@ -16,6 +16,20 @@
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div id="launch-splash" class="launch-splash" aria-label="Reset 90 opening animation">
+    <div class="splash-core">
+      <div class="splash-logo-wrap">
+        <svg class="splash-ring-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle class="splash-ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="splash-ring-draw" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <img class="splash-mark" src="assets/reset90-mark-night.png" alt="Reset 90">
+      </div>
+      <div class="splash-wordmark">RESET <span>90</span></div>
+      <div class="splash-tagline">90 DAYS. ONE SYSTEM.</div>
+    </div>
+    <button type="button" class="splash-skip" id="splash-skip">Skip</button>
+  </div>
   <aside class="sidebar">
     <a class="brand" href="#today" aria-label="Reset 90 home"><span class="brand-mark" aria-hidden="true"><img class="logo-light" src="assets/reset90-mark-sage.png" alt=""><img class="logo-dark" src="assets/reset90-mark-night.png" alt=""></span>reset<span class="brand-number">90</span><span class="brand-dot">.</span></a>
     <div class="sidebar-label">YOUR PERSONAL RESET</div>
@@ -26,7 +40,7 @@
       <button class="nav-item" data-view="widget"><i data-lucide="smartphone"></i><span>Home widget</span></button>
     </nav>
     <div class="sidebar-challenge"><span class="eyebrow">ONE DAY AT A TIME</span><div class="serif">Small things.<br>Real change.</div><div class="mini-track"><span id="side-progress"></span></div><div id="side-caption" class="muted small"></div></div>
-    <div class="sidebar-bottom"><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
+    <div class="sidebar-bottom"><button class="nav-item" id="plans-button"><i data-lucide="crown"></i><span>Free &amp; Pro plans</span></button><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
   </aside>
   <main>
     <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live" id="phase-pill">INITIATE</span> <span class="micro-tag" id="shields-pill">🛡️ 1 SHIELD</span></div><div class="topbar-right"><button type="button" class="icon-button" id="sound-toggle" title="Toggle lock-in sound" aria-label="Toggle lock-in sound"><i data-lucide="volume-2"></i></button><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
@@ -87,7 +101,7 @@
       <footer class="page-footer"><span>90 days. A thousand small beginnings.</span><span>Made for your own pace.<i data-lucide="sprout"></i></span></footer>
     </div>
   </main>
-  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Challenge settings</h2></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div><label for="start-date">Challenge start date</label><input type="date" id="start-date" required><p class="field-note">Changing the date keeps check-ins attached to their day number.</p><button class="button primary" type="submit"><i data-lucide="check"></i>Save start date</button></form><hr><div class="section-heading"><h3>Your habits</h3><span id="manage-count" class="muted small"></span></div><div id="manage-list"></div><button class="button secondary full" id="add-habit"><i data-lucide="plus"></i>Add a habit</button><hr><h3>Your data</h3><p class="field-note">Stored in this browser, not an account. Back up before clearing browser data or switching devices. Icons, photos and fonts need internet access.</p><div class="backup-actions"><button class="button secondary" id="export-data"><i data-lucide="download"></i>Export backup</button><button class="button secondary" id="import-data"><i data-lucide="upload"></i>Import backup</button></div><input type="file" id="import-file" accept="application/json,.json" hidden><div class="settings-footer-actions"><button type="button" class="text-button" id="replay-onboarding">Replay quick tour</button><button class="text-button danger" id="reset-data">Reset all challenge data</button></div></dialog>
+  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Challenge settings</h2></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div><label for="start-date">Challenge start date</label><input type="date" id="start-date" required><p class="field-note">Changing the date keeps check-ins attached to their day number.</p><button class="button primary" type="submit"><i data-lucide="check"></i>Save start date</button></form><hr><div class="section-heading"><h3>Your habits</h3><span id="manage-count" class="muted small"></span></div><div id="manage-list"></div><button class="button secondary full" id="add-habit"><i data-lucide="plus"></i>Add a habit</button><hr><h3>Your data</h3><p class="field-note">Stored in this browser, not an account. Back up before clearing browser data or switching devices. Icons, photos and fonts need internet access.</p><div class="backup-actions"><button class="button secondary" id="export-data"><i data-lucide="download"></i>Export backup</button><button class="button secondary" id="import-data"><i data-lucide="upload"></i>Import backup</button></div><input type="file" id="import-file" accept="application/json,.json" hidden><div class="settings-footer-actions"><button type="button" class="text-button" id="replay-onboarding">Replay quick tour</button><button type="button" class="text-button" id="replay-splash">Replay intro animation</button><button class="text-button danger" id="reset-data">Reset all challenge data</button></div></dialog>
   <dialog id="habit-dialog"><form id="habit-form"><div class="dialog-heading"><h2 id="habit-dialog-title">A new small promise</h2><button type="button" class="icon-button" data-close="habit-dialog" aria-label="Close habit editor"><i data-lucide="x"></i></button></div><input type="hidden" id="habit-id"><label for="habit-name">Habit name</label><input id="habit-name" maxlength="70" placeholder="e.g. Stretch and unwind" required><label for="habit-target">Your daily goal</label><input id="habit-target" maxlength="100" placeholder="e.g. 15 minutes of stretching" required><label for="habit-category">Category</label><select id="habit-category"><option>Movement</option><option>Self-care</option><option>Nutrition</option><option>Mind</option><option>Other</option></select><div class="form-actions"><button type="button" class="button secondary" data-close="habit-dialog">Cancel</button><button class="button primary" type="submit"><i data-lucide="check"></i>Save habit</button></div></form></dialog>
   <dialog id="blueprint-dialog">
     <div class="dialog-heading">
@@ -156,6 +170,54 @@
       </div>
     </div>
   </div>
+  <dialog id="plans-dialog" aria-labelledby="plans-title">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">RESET 90 MEMBERSHIP</div><h2 id="plans-title">Starter vs. Reset 90 Pro</h2></div>
+      <button type="button" class="icon-button" data-close="plans-dialog" aria-label="Close plans"><i data-lucide="x"></i></button>
+    </div>
+    <div class="plans-toolbar">
+      <div class="widget-style-switch" role="group" aria-label="Currency">
+        <button type="button" class="category-tab active" data-plan-currency="INR">INR ₹</button>
+        <button type="button" class="category-tab" data-plan-currency="USD">USD $</button>
+      </div>
+      <span class="micro-tag is-live" id="plan-status-badge">PREVIEW · ALL UNLOCKED</span>
+    </div>
+    <div class="plans-grid">
+      <article class="plan-card">
+        <div class="plan-card-head">
+          <span class="micro-tag">STARTER</span>
+          <strong class="plan-price">Free</strong>
+          <p class="muted small">Build your first daily habit loop.</p>
+        </div>
+        <ul class="plan-features">
+          <li>✓ Personal Reset blueprint</li>
+          <li>✓ Up to 3–5 core daily habits</li>
+          <li>✓ Today's Ring &amp; daily check-ins</li>
+          <li>✓ 7-day history &amp; 1 Starter Shield</li>
+          <li>✓ Obsidian Story share card</li>
+          <li>✓ Private local storage &amp; JSON backup</li>
+        </ul>
+      </article>
+      <article class="plan-card is-pro">
+        <div class="plan-card-head">
+          <span class="micro-tag is-pro-tag">RESET 90 PRO</span>
+          <strong class="plan-price" id="pro-price-main">₹399 <small>/ 90 days</small></strong>
+          <p class="muted small" id="pro-price-alt">Annual: ₹999/yr · Monthly: ₹199/mo</p>
+        </div>
+        <ul class="plan-features">
+          <li>✦ All 7 global blueprints (Exam, Fitness, Career...)</li>
+          <li>✦ Unlimited habits &amp; full 90-day analytics</li>
+          <li>✦ Voice-to-text &amp; Happy Moment photos</li>
+          <li>✦ 90-Day Memory Replay timeline</li>
+          <li>✦ All 3 Story templates + photo overlays</li>
+          <li>✦ Streak Shields &amp; Mini / Rescue mode</li>
+          <li>✦ Obsidian Bento &amp; Sage Glass widgets</li>
+        </ul>
+        <button type="button" class="button primary full" id="pro-plan-cta">Start 7-Day Free Trial (Coming via Play Billing)</button>
+      </article>
+    </div>
+    <p class="field-note">Note: This is a local plan preview. Live payments will be processed securely through Google Play Billing when published.</p>
+  </dialog>
   <dialog id="memories-dialog" aria-labelledby="memories-title">
     <div class="dialog-heading">
       <div><div class="eyebrow">90-DAY MEMORY REPLAY</div><h2 id="memories-title">Your moments &amp; glimpses</h2></div>

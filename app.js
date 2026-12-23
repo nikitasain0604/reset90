@@ -863,7 +863,87 @@
       toast(btn.dataset.effort === 'tough' ? 'Tough days build the strongest discipline.' : 'Momentum locked in!');
     });
   });
+  function playIntroChime() {
+    if (!soundEnabled) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const playTone = (freq, start, dur, vol) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+      // Original subtle two-note Reset 90 harmonic pulse
+      playTone(130.81, now, 0.55, 0.08);
+      playTone(261.63, now + 0.14, 0.65, 0.06);
+      playTone(392.0, now + 0.28, 0.72, 0.04);
+    } catch {}
+  }
+  let splashTimer;
+  function hideLaunchSplash() {
+    const splash = $('#launch-splash');
+    if (!splash || splash.hidden) return;
+    clearTimeout(splashTimer);
+    splash.classList.add('is-leaving');
+    setTimeout(() => { splash.hidden = true; splash.classList.remove('is-leaving'); }, 460);
+  }
+  function runLaunchSplash() {
+    const splash = $('#launch-splash');
+    if (!splash) return;
+    splash.hidden = false;
+    splash.classList.remove('is-leaving');
+    const ring = splash.querySelector('.splash-ring-draw');
+    const mark = splash.querySelector('.splash-mark');
+    const word = splash.querySelector('.splash-wordmark');
+    const tag = splash.querySelector('.splash-tagline');
+    [ring, mark, word, tag].forEach(el => {
+      if (!el) return;
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+    playIntroChime();
+    clearTimeout(splashTimer);
+    splashTimer = setTimeout(hideLaunchSplash, 1850);
+  }
+  $('#splash-skip')?.addEventListener('click', hideLaunchSplash);
+  $('#replay-splash')?.addEventListener('click', () => {
+    $('#settings-dialog')?.close();
+    runLaunchSplash();
+  });
+  $('#plans-button')?.addEventListener('click', () => {
+    $('#plans-dialog')?.showModal();
+    icons();
+  });
+  document.querySelectorAll('[data-plan-currency]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cur = btn.dataset.planCurrency;
+      document.querySelectorAll('[data-plan-currency]').forEach(el => el.classList.toggle('active', el === btn));
+      if (cur === 'USD') {
+        $('#pro-price-main').innerHTML = '$14.99 <small>/ 90 days</small>';
+        $('#pro-price-alt').textContent = 'Annual: $29.99/yr · Monthly: $6.99/mo';
+      } else {
+        $('#pro-price-main').innerHTML = '₹399 <small>/ 90 days</small>';
+        $('#pro-price-alt').textContent = 'Annual: ₹999/yr · Monthly: ₹199/mo';
+      }
+    });
+  });
+  $('#pro-plan-cta')?.addEventListener('click', () => {
+    toast('Plan preview mode — Google Play Billing connects on Play Store launch.');
+  });
   setView(location.hash.slice(1));
-  if (!getOnboarded()) openOnboarding(0);
+  runLaunchSplash();
+  if (!getOnboarded()) setTimeout(() => openOnboarding(0), 2150);
   if (startupMessage) { $('#save-status').textContent = 'Not saved - export a backup'; toast(startupMessage); }
 })();

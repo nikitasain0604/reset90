@@ -319,3 +319,33 @@ h1,h2,h3{letter-spacing:-0.015em}
 .today-ring.is-complete{animation:ring-complete-pop .4s cubic-bezier(.34,1.56,.64,1)}
 .today-ring.is-complete .today-ring-fill{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--green) 55%,transparent))}
 @keyframes ring-complete-pop{0%{transform:scale(.92)}55%{transform:scale(1.1)}100%{transform:scale(1)}}
+
+/* Cinematic Original Launch Splash Animation (Zero external assets) */
+.launch-splash{position:fixed;inset:0;z-index:2000;background:#0a0a0d;display:grid;place-items:center;opacity:1;transition:opacity .45s ease,transform .45s ease}
+.launch-splash.is-leaving{opacity:0;transform:scale(1.06);pointer-events:none}
+.launch-splash[hidden]{display:none!important}
+.splash-core{display:flex;flex-direction:column;align-items:center;gap:18px}
+.splash-logo-wrap{position:relative;width:148px;height:148px;display:grid;place-items:center}
+.splash-ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.splash-ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:3}
+.splash-ring-draw{fill:none;stroke:#ff3b30;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;animation:splash-draw 1.05s cubic-bezier(.22,1,.36,1) .08s forwards}
+.splash-mark{width:88px;height:88px;object-fit:contain;opacity:0;transform:scale(.82);animation:splash-mark-in .6s cubic-bezier(.34,1.56,.64,1) .28s forwards}
+.splash-wordmark{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:.32em;color:#f5f5f7;opacity:0;transform:translateY(10px);animation:splash-text-in .5s ease .58s forwards}
+.splash-wordmark span{color:#ff3b30}
+.splash-tagline{font-family:var(--mono);font-size:10px;letter-spacing:.26em;color:rgba(245,245,247,.55);opacity:0;animation:splash-text-in .5s ease .76s forwards}
+.splash-skip{position:absolute;bottom:28px;right:28px;background:rgba(255,255,255,.08);color:rgba(245,245,247,.72);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+@keyframes splash-draw{to{stroke-dashoffset:0}}
+@keyframes splash-mark-in{to{opacity:1;transform:scale(1)}}
+@keyframes splash-text-in{to{opacity:1;transform:translateY(0)}}
+
+/* Free vs Pro Plans Dialog */
+.plans-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px;flex-wrap:wrap}
+.plans-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.plan-card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--paper);display:grid;gap:14px;align-content:start}
+.plan-card.is-pro{background:var(--surface-elevated);border-color:var(--green);box-shadow:0 12px 28px rgba(38,93,70,.08)}
+.plan-card-head{display:grid;gap:6px}
+.plan-price{font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.plan-price small{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted)}
+.micro-tag.is-pro-tag{background:var(--green);border-color:var(--green);color:#fff}
+.plan-features{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:12.5px;color:var(--ink);line-height:1.45}
+@media(max-width:640px){.plans-grid{grid-template-columns:1fr}}
