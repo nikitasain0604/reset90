@@ -349,3 +349,25 @@ h1,h2,h3{letter-spacing:-0.015em}
 .micro-tag.is-pro-tag{background:var(--green);border-color:var(--green);color:#fff}
 .plan-features{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:12.5px;color:var(--ink);line-height:1.45}
 @media(max-width:640px){.plans-grid{grid-template-columns:1fr}}
+
+/* Single-Logo Conic Sweep + Day 01->90 Roll (Zero extra outer ring) */
+@property --sweep-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
+.splash-single-logo{position:relative;width:152px;height:144px;display:grid;place-items:center}
+.splash-mark-ghost,.splash-mark-sweep{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.splash-mark-ghost{opacity:.14;filter:grayscale(1)}
+.splash-mark-sweep{
+  --sweep-angle:0deg;
+  -webkit-mask-image:conic-gradient(from -135deg,#000 0deg,#000 var(--sweep-angle),transparent calc(var(--sweep-angle) + 8deg));
+  mask-image:conic-gradient(from -135deg,#000 0deg,#000 var(--sweep-angle),transparent calc(var(--sweep-angle) + 8deg));
+  animation:logo-ring-sweep 1.05s cubic-bezier(.22,1,.36,1) .08s forwards,logo-lock-glow .45s ease 1.05s forwards;
+}
+.splash-counter{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.26em;color:#ff3b30;font-variant-numeric:tabular-nums;min-height:16px}
+@keyframes logo-ring-sweep{
+  from{--sweep-angle:0deg}
+  to{--sweep-angle:360deg}
+}
+@keyframes logo-lock-glow{
+  0%{transform:scale(1);filter:brightness(1)}
+  45%{transform:scale(1.06);filter:brightness(1.22) drop-shadow(0 0 18px rgba(255,59,48,.35))}
+  100%{transform:scale(1);filter:brightness(1)}
+}

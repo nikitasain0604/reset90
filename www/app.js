@@ -891,10 +891,12 @@
     } catch {}
   }
   let splashTimer;
+  let splashCountTimer;
   function hideLaunchSplash() {
     const splash = $('#launch-splash');
     if (!splash || splash.hidden) return;
     clearTimeout(splashTimer);
+    clearInterval(splashCountTimer);
     splash.classList.add('is-leaving');
     setTimeout(() => { splash.hidden = true; splash.classList.remove('is-leaving'); }, 460);
   }
@@ -903,19 +905,29 @@
     if (!splash) return;
     splash.hidden = false;
     splash.classList.remove('is-leaving');
-    const ring = splash.querySelector('.splash-ring-draw');
-    const mark = splash.querySelector('.splash-mark');
+    const sweep = splash.querySelector('.splash-mark-sweep');
     const word = splash.querySelector('.splash-wordmark');
-    const tag = splash.querySelector('.splash-tagline');
-    [ring, mark, word, tag].forEach(el => {
+    const counterEl = $('#splash-counter');
+    [sweep, word].forEach(el => {
       if (!el) return;
       el.style.animation = 'none';
       void el.offsetWidth;
       el.style.animation = '';
     });
+    clearInterval(splashCountTimer);
+    const startMs = Date.now();
+    const durationMs = 1050;
+    if (counterEl) counterEl.textContent = 'DAY 01';
+    splashCountTimer = setInterval(() => {
+      const progress = Math.min(1, (Date.now() - startMs) / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const day = Math.max(1, Math.min(90, Math.round(1 + eased * 89)));
+      if (counterEl) counterEl.textContent = `DAY ${String(day).padStart(2, '0')}`;
+      if (progress >= 1) clearInterval(splashCountTimer);
+    }, 30);
     playIntroChime();
     clearTimeout(splashTimer);
-    splashTimer = setTimeout(hideLaunchSplash, 1850);
+    splashTimer = setTimeout(hideLaunchSplash, 1900);
   }
   $('#splash-skip')?.addEventListener('click', hideLaunchSplash);
   $('#replay-splash')?.addEventListener('click', () => {
