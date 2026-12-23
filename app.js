@@ -115,6 +115,7 @@
     if ($('#shields-pill') && C.shieldsCount) {
       const shields = C.shieldsCount(state);
       $('#shields-pill').textContent = `🛡️ ${shields} ${shields === 1 ? 'SHIELD' : 'SHIELDS'}`;
+      $('#shields-pill').title = '3 Mini/Rescue uses = -1 Shield · 7-day streak = +1 Shield';
     }
   }
   function renderDaily() {
@@ -980,6 +981,14 @@
     syncSoundButton();
     if (soundEnabled) playLockSound('done');
     toast(soundEnabled ? 'Lock-in sound & haptics on.' : 'Sound muted.');
+  });
+  $('#shields-pill')?.addEventListener('click', () => {
+    const shields = C.shieldsCount ? C.shieldsCount(state) : 0;
+    const stats = C.analytics(state);
+    let totalRescues = 0;
+    for (let d = 1; d <= stats.elapsed; d++) totalRescues += C.rescueCount(state, d);
+    const leftInShield = 3 - (totalRescues % 3);
+    toast(`🛡️ ${shields} Shield(s) · ${totalRescues} Mini used (${leftInShield} more Mini = -1 Shield) · Every 7-day streak = +1 Shield.`);
   });
   $('#pending-filter')?.addEventListener('click', () => {
     pendingOnly = !pendingOnly;

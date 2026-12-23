@@ -412,8 +412,8 @@ html,body{max-width:100%;overflow-x:hidden}
   /* Calm Single-Row Topbar (no 3-row wrapping, no squished oval YOU) */
   .topbar{height:56px;padding:0 18px;gap:10px;align-items:center}
   .topbar>div:first-child{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
-  .topbar-label{font-size:8px;letter-spacing:1.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #phase-pill,#shields-pill{display:none!important}
+  .topbar-label{display:none!important}
+  #phase-pill,#shields-pill{display:inline-flex!important;font-size:9px;padding:3px 7px;white-space:nowrap}
   .topbar-right{gap:8px;flex-shrink:0;align-items:center}
   .topbar-right .icon-button{width:30px;height:30px;padding:0;flex-shrink:0}
   #today-label{display:none!important}
@@ -677,3 +677,6 @@ html,body{max-width:100%;overflow-x:hidden}
   .sidebar .nav-item .nav-label-full{display:none!important}
   .sidebar .nav-item .nav-label-short{display:block!important}
 }
+
+/* Clickable Shield badge */
+#shields-pill{cursor:pointer}
