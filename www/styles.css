@@ -371,3 +371,125 @@ h1,h2,h3{letter-spacing:-0.015em}
   45%{transform:scale(1.06);filter:brightness(1.22) drop-shadow(0 0 18px rgba(255,59,48,.35))}
   100%{transform:scale(1);filter:brightness(1)}
 }
+
+/* Airy, Neat, Zero-Overlap Mobile Polish (All Android & iOS Models) */
+html,body{max-width:100%;overflow-x:hidden}
+.avatar{flex-shrink:0;min-width:32px;aspect-ratio:1}
+@media(max-width:740px){
+  /* Safe-area friendly bottom bar with zero overlapping labels */
+  .sidebar{
+    height:calc(64px + env(safe-area-inset-bottom,0px));
+    padding:0 6px env(safe-area-inset-bottom,0px);
+    display:flex;
+    align-items:stretch;
+  }
+  .sidebar nav{flex:4;display:flex;justify-content:space-around;min-width:0}
+  .sidebar-bottom{flex:1;display:flex;align-items:stretch;justify-content:center;padding:0;margin:0;min-width:0}
+  .sidebar-bottom #settings-button{display:none!important}
+  .sidebar .nav-item{
+    flex:1 1 0;
+    min-width:0;
+    width:auto;
+    height:64px;
+    padding:8px 2px;
+    gap:4px;
+    justify-content:center;
+  }
+  .sidebar .nav-item svg{width:19px;height:19px}
+  .sidebar .nav-item span{
+    font-size:9px;
+    line-height:1.15;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:100%;
+    text-align:center;
+  }
+  #plans-button span{font-size:0}
+  #plans-button span::after{content:"Plans";font-size:9px;line-height:1.15}
+  [data-view="journey"] span{font-size:0}
+  [data-view="journey"] span::after{content:"90 days";font-size:9px;line-height:1.15}
+  [data-view="insights"] span{font-size:0}
+  [data-view="insights"] span::after{content:"Insights";font-size:9px;line-height:1.15}
+  [data-view="widget"] span{font-size:0}
+  [data-view="widget"] span::after{content:"Widget";font-size:9px;line-height:1.15}
+
+  /* Calm Single-Row Topbar (no 3-row wrapping, no squished oval YOU) */
+  .topbar{height:56px;padding:0 18px;gap:10px;align-items:center}
+  .topbar>div:first-child{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+  .topbar-label{font-size:8px;letter-spacing:1.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #phase-pill,#shields-pill{display:none!important}
+  .topbar-right{gap:8px;flex-shrink:0;align-items:center}
+  .topbar-right .icon-button{width:30px;height:30px;padding:0;flex-shrink:0}
+  #today-label{display:none!important}
+  .avatar{width:30px;height:30px;min-width:30px;font-size:8px}
+
+  /* Airy Intro: Full-width headline + tidy horizontal action pills below */
+  main{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+  .page{padding:22px 18px 0}
+  .intro{flex-direction:column;align-items:stretch;gap:14px;margin-bottom:20px}
+  .intro h1{font-size:32px;line-height:1.12}
+  .intro p{font-size:12.5px;max-width:none;line-height:1.55;margin-top:6px}
+  .intro-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+  .intro>.intro-actions .button{
+    font-size:11px;
+    padding:8px 6px;
+    min-height:36px;
+    gap:5px;
+    justify-content:center;
+    white-space:nowrap;
+    border-radius:8px;
+  }
+  .intro>.intro-actions .button svg{width:14px;height:14px}
+
+  /* Balanced Challenge Banner */
+  .challenge-banner{grid-template-columns:minmax(0,1fr) 118px;border-radius:12px;margin-bottom:16px}
+  .banner-copy{padding:18px 16px}
+  .banner-copy h2{font-size:24px;line-height:1.18;max-width:none}
+  .banner-quote{font-size:12.5px;margin-top:6px}
+  .banner-emblem-panel{padding:12px 10px}
+  .banner-medallion{width:80px;height:80px;padding:10px}
+  .banner-emblem-caption{font-size:6.5px;line-height:1.35}
+
+  /* Clean 2x2 Stat Grid with breathing room */
+  .stat-grid{margin-bottom:24px;border-radius:12px}
+  .stat{padding:15px 14px;gap:4px}
+  .stat strong{font-size:25px}
+  .stat-label{font-size:8.5px;line-height:1.3}
+  .stat-detail{font-size:9px;line-height:1.3}
+
+  /* Calm, Airy Habit List (like the clean original screenshots — no boxy clutter) */
+  .section-heading{gap:10px;align-items:center}
+  .section-heading h2{font-size:20px;line-height:1.2}
+  .daily-heading-left{gap:10px;min-width:0}
+  .today-ring,.today-ring svg{width:40px;height:40px}
+  .week-strip{gap:4px;margin-top:16px}
+  .habit-toolbar{margin-top:14px;padding-bottom:6px}
+  .habit-list{gap:0;margin-top:6px}
+  .habit-row{
+    border:0;
+    border-bottom:1px solid var(--line);
+    border-radius:0;
+    background:transparent;
+    padding:14px 2px;
+    min-height:64px;
+    gap:11px;
+    box-shadow:none;
+  }
+  .habit-row:has(.status-button.done[aria-pressed="true"]){
+    background:transparent;
+    border-color:var(--line);
+  }
+  .habit-symbol{width:36px;height:36px;border-radius:9px;flex-shrink:0}
+  .habit-text{min-width:0}
+  .habit-text h3{font-size:13px;line-height:1.3}
+  .habit-text p{font-size:11px;line-height:1.35;margin-top:2px}
+  .status-buttons{gap:6px;flex-shrink:0}
+  .status-button{width:32px;height:32px;border-radius:50%}
+  .status-button svg{width:14px;height:14px}
+
+  /* Neat Reflection Card */
+  .reflection{padding:16px;border-radius:12px}
+  .reflection textarea{min-height:108px;font-size:12.5px}
+  .toast{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+}
