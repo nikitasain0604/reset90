@@ -120,7 +120,8 @@ h1,h2,h3{letter-spacing:-0.015em}
 [data-theme="dark"] .blueprint-pill{background:#1a2420;border-color:#2a3832;color:var(--ink)}
 [data-theme="dark"] .tour-popover{background:#17201c;color:var(--ink);border-color:#2a3832}
 [data-theme="dark"] .week-day,[data-theme="dark"] .journey-day{background:#17201c;border-color:#26332c;color:var(--ink)}
-[data-theme="dark"] .donut>div{background:var(--surface-elevated)}
+[data-theme="dark"] .donut>div{background:transparent}
+.donut:before{background:var(--surface-elevated)}
 
 /* Framed Jewel-Box Challenge Banner (eliminates harsh black edge clash) */
 .challenge-banner{
