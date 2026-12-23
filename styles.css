@@ -31,3 +31,28 @@
 .day-complete-hero p{font-size:13px;color:rgba(245,245,247,.78);line-height:1.5}
 .day-complete-streak{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:4px auto 0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;font-weight:600;color:#f5f5f7}
 @media(max-width:740px){.banner-photo{background-size:88% auto;min-height:150px}}
+
+/* UI Color Palette Polish + Branded Logo Mark + Onboarding Tour */
+:root{--ink:#1b2e27;--muted:#5f6f68;--green:#2d6a4f;--mint:#e6f0ea;--line:#e1e7e3;--coral:#d15b4f;--paper:#f7f9f7;--white:#ffffff}
+.brand-mark{background:transparent;width:36px;height:36px;margin-right:10px}
+.brand-mark svg{width:36px;height:36px}
+.banner-quote{font-family:'DM Serif Display',Georgia,serif;font-size:15px;color:#234235;margin-top:6px;line-height:1.45}
+.banner-photo{background-color:#131d19;background-image:url('assets/reset90-banner.jpg');background-size:74% auto;background-position:center 44%;border-left:1px solid rgba(27,46,39,.08)}
+.banner-photo .photo-caption{background:rgba(19,29,25,.78);color:#f5f5f7;border:1px solid rgba(255,255,255,.14);letter-spacing:1.3px}
+dialog{border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(19,29,25,.18)}
+dialog::backdrop{background:rgba(19,29,25,.45);backdrop-filter:blur(4px)}
+.button.primary{background:var(--green);border-color:var(--green);box-shadow:0 4px 12px rgba(45,106,79,.18)}
+.button.secondary:hover:not(:disabled){background:var(--mint);border-color:#c6d8cd}
+.settings-footer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.onboarding-body{display:grid;gap:12px;margin:12px 0 18px}
+.onboarding-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px}
+.onboarding-card strong{font-size:14px;color:var(--ink)}
+.onboarding-card p{font-size:13px;color:var(--muted);line-height:1.55;margin:0}
+.onboarding-list{display:grid;gap:10px}
+.onboarding-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--ink);line-height:1.5}
+.onboarding-item svg{color:var(--green);margin-top:2px}
+.onboarding-dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px}
+.onboarding-dot{width:8px;height:8px;border-radius:999px;background:var(--line);transition:width .2s,background .2s}
+.onboarding-dot.active{width:22px;background:var(--green)}
+.onboarding-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.onboarding-nav{display:flex;gap:8px}

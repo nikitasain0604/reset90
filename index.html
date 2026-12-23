@@ -16,7 +16,7 @@
 </head>
 <body>
   <aside class="sidebar">
-    <a class="brand" href="#today" aria-label="Reset 90 home"><span class="brand-mark"><i data-lucide="sprout"></i></span>reset<span class="brand-number">90</span><span class="brand-dot">.</span></a>
+    <a class="brand" href="#today" aria-label="Reset 90 home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="18" r="17" fill="#131d19"/><path d="M9.5 11.5A11 11 0 1 1 8.2 23" stroke="#f5f5f7" stroke-width="2.2" stroke-linecap="round"/><circle cx="25.8" cy="10.2" r="2.1" fill="#ff3b30"/><text x="18" y="21.5" text-anchor="middle" fill="#f5f5f7" font-family="DM Sans,sans-serif" font-size="11" font-weight="700">90</text></svg></span>reset<span class="brand-number">90</span><span class="brand-dot">.</span></a>
     <div class="sidebar-label">YOUR PERSONAL RESET</div>
     <nav aria-label="Main navigation">
       <button class="nav-item active" data-view="today"><i data-lucide="sun"></i><span>My day</span><i class="nav-arrow" data-lucide="arrow-up-right"></i></button>
@@ -30,7 +30,7 @@
     <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span></div><div class="topbar-right"><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
     <div class="page">
       <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><div class="intro-actions"><button class="button secondary" id="blueprint-button"><i data-lucide="layers"></i>Blueprints</button><button class="button secondary" id="share-button"><i data-lucide="share-2"></i>Share card</button><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></div></section>
-      <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-photo" role="img" aria-label="Reset 90 brand mark"><span class="photo-caption">RESET 90 · YOUR PACE</span></div></section>
+      <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p class="banner-quote">"Give yourself 90 honest days — and watch your entire life shift."</p><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-photo" role="img" aria-label="Reset 90 brand mark"><span class="photo-caption">90 DAYS TO REWRITE YOUR ROUTINE</span></div></section>
       <section class="stat-grid" aria-label="Challenge overview">
         <div class="stat"><span class="stat-icon green"><i data-lucide="circle-check"></i></span><div><span class="stat-label">Habit completion</span><strong id="stat-completion">0<span>%</span></strong><span class="stat-detail">Across elapsed days</span></div></div>
         <div class="stat"><span class="stat-icon coral"><i data-lucide="flame"></i></span><div><span class="stat-label">Perfect-day streak</span><strong id="stat-streak">0<span>days</span></strong><span class="stat-detail" id="best-streak">Best: 0 days</span></div></div>
@@ -54,7 +54,7 @@
       <footer class="page-footer"><span>90 days. A thousand small beginnings.</span><span>Made for your own pace.<i data-lucide="sprout"></i></span></footer>
     </div>
   </main>
-  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Challenge settings</h2></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div><label for="start-date">Challenge start date</label><input type="date" id="start-date" required><p class="field-note">Changing the date keeps check-ins attached to their day number.</p><button class="button primary" type="submit"><i data-lucide="check"></i>Save start date</button></form><hr><div class="section-heading"><h3>Your habits</h3><span id="manage-count" class="muted small"></span></div><div id="manage-list"></div><button class="button secondary full" id="add-habit"><i data-lucide="plus"></i>Add a habit</button><hr><h3>Your data</h3><p class="field-note">Stored in this browser, not an account. Back up before clearing browser data or switching devices. Icons, photos and fonts need internet access.</p><div class="backup-actions"><button class="button secondary" id="export-data"><i data-lucide="download"></i>Export backup</button><button class="button secondary" id="import-data"><i data-lucide="upload"></i>Import backup</button></div><input type="file" id="import-file" accept="application/json,.json" hidden><button class="text-button danger" id="reset-data">Reset all challenge data</button></dialog>
+  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Challenge settings</h2></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div><label for="start-date">Challenge start date</label><input type="date" id="start-date" required><p class="field-note">Changing the date keeps check-ins attached to their day number.</p><button class="button primary" type="submit"><i data-lucide="check"></i>Save start date</button></form><hr><div class="section-heading"><h3>Your habits</h3><span id="manage-count" class="muted small"></span></div><div id="manage-list"></div><button class="button secondary full" id="add-habit"><i data-lucide="plus"></i>Add a habit</button><hr><h3>Your data</h3><p class="field-note">Stored in this browser, not an account. Back up before clearing browser data or switching devices. Icons, photos and fonts need internet access.</p><div class="backup-actions"><button class="button secondary" id="export-data"><i data-lucide="download"></i>Export backup</button><button class="button secondary" id="import-data"><i data-lucide="upload"></i>Import backup</button></div><input type="file" id="import-file" accept="application/json,.json" hidden><div class="settings-footer-actions"><button type="button" class="text-button" id="replay-onboarding">Replay quick tour</button><button class="text-button danger" id="reset-data">Reset all challenge data</button></div></dialog>
   <dialog id="habit-dialog"><form id="habit-form"><div class="dialog-heading"><h2 id="habit-dialog-title">A new small promise</h2><button type="button" class="icon-button" data-close="habit-dialog" aria-label="Close habit editor"><i data-lucide="x"></i></button></div><input type="hidden" id="habit-id"><label for="habit-name">Habit name</label><input id="habit-name" maxlength="70" placeholder="e.g. Stretch and unwind" required><label for="habit-target">Your daily goal</label><input id="habit-target" maxlength="100" placeholder="e.g. 15 minutes of stretching" required><label for="habit-category">Category</label><select id="habit-category"><option>Movement</option><option>Self-care</option><option>Nutrition</option><option>Mind</option><option>Other</option></select><div class="form-actions"><button type="button" class="button secondary" data-close="habit-dialog">Cancel</button><button class="button primary" type="submit"><i data-lucide="check"></i>Save habit</button></div></form></dialog>
   <dialog id="blueprint-dialog">
     <div class="dialog-heading">
@@ -103,6 +103,21 @@
     <div class="form-actions">
       <button type="button" class="button secondary" data-close="day-complete-dialog">Keep going</button>
       <button type="button" class="button primary" id="day-complete-share"><i data-lucide="share-2"></i>Share on Social Media</button>
+    </div>
+  </dialog>
+  <dialog id="onboarding-dialog" aria-labelledby="onboarding-title">
+    <div class="dialog-heading">
+      <div><div class="eyebrow" id="onboarding-step-label">WELCOME TO RESET 90 · STEP 1 OF 4</div><h2 id="onboarding-title">90 days can change your life.</h2></div>
+      <button type="button" class="icon-button" id="onboarding-skip-x" aria-label="Skip onboarding"><i data-lucide="x"></i></button>
+    </div>
+    <div id="onboarding-body" class="onboarding-body"></div>
+    <div class="onboarding-dots" id="onboarding-dots" aria-hidden="true"></div>
+    <div class="onboarding-actions">
+      <button type="button" class="text-button" id="onboarding-skip">Skip &amp; don't show again</button>
+      <div class="onboarding-nav">
+        <button type="button" class="button secondary" id="onboarding-prev" hidden>Back</button>
+        <button type="button" class="button primary" id="onboarding-next">Next</button>
+      </div>
     </div>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>

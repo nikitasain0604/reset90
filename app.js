@@ -2,6 +2,7 @@
   'use strict';
   const C = ResetCore;
   const KEY = 'reset90.challenge.v1';
+  const ONBOARDED_KEY = 'reset90.onboarded.v1';
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const icon = name => `<i data-lucide="${escape(name)}"></i>`;
@@ -21,6 +22,7 @@
   let view = 'today';
   let shareTemplate = 'obsidian';
   let shareBgImage = null;
+  let onboardingStep = 0;
   let toastTimer;
   const dateLabel = (date, options) => date.toLocaleDateString(undefined, options);
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
@@ -243,6 +245,72 @@
     if (!confirm('Permanently remove every check-in, reflection and custom habit? Export a backup first.')) return;
     state = C.initialState(); storageAvailable = true; selectedDay = 1; category = 'All'; save(); renderManage(); render(); $('#start-date').value = state.start; toast('A fresh chapter starts today.');
   });
+  function getOnboarded() {
+    try { return localStorage.getItem(ONBOARDED_KEY) === '1'; } catch { return false; }
+  }
+  function setOnboarded() {
+    try { localStorage.setItem(ONBOARDED_KEY, '1'); } catch {}
+  }
+  function renderOnboardingStep() {
+    const steps = [
+      {
+        label: 'WELCOME TO RESET 90 · STEP 1 OF 4',
+        title: '90 days can change your life.',
+        html: `<div class="onboarding-card">
+          <strong>The 90-Day Theory</strong>
+          <p>"Give yourself 90 honest days — and watch your entire life shift." Pick a focused blueprint or keep your personal habits below.</p>
+        </div>
+        <div class="onboarding-list">
+          <div class="onboarding-item"><i data-lucide="layers"></i><span><strong>Step 1 — Choose your track:</strong> Use <em>Blueprints</em> anytime to switch between Exam Sprint, Body Reset, 5AM Discipline, or Personal Reset.</span></div>
+          <div class="onboarding-item"><i data-lucide="calendar-days"></i><span><strong>Step 2 — Commit to Day 1–90:</strong> Adjust your start date in <em>Challenge settings</em> whenever you're ready.</span></div>
+        </div>`
+      },
+      {
+        label: 'DAILY LOGGING · STEP 2 OF 4',
+        title: 'Where to tick & log your day',
+        html: `<div class="onboarding-list">
+          <div class="onboarding-item"><i data-lucide="circle-check"></i><span><strong>Tick your habits:</strong> In <em>My day</em>, tap <strong>✓ Done</strong> or <strong>✕ Missed</strong> next to each habit. Tap again to clear.</span></div>
+          <div class="onboarding-item"><i data-lucide="notebook-pen"></i><span><strong>Write a reflection:</strong> Use <em>A moment to reflect</em> on the right to log daily wins, moods, or exam/workout notes.</span></div>
+          <div class="onboarding-item"><i data-lucide="circle-dot"></i><span><strong>Watch your Daily Balance:</strong> Your donut ring updates live as you complete each promise.</span></div>
+        </div>`
+      },
+      {
+        label: 'PROGRESS & INSIGHTS · STEP 3 OF 4',
+        title: 'Track your 90-day momentum',
+        html: `<div class="onboarding-list">
+          <div class="onboarding-item"><i data-lucide="calendar-days"></i><span><strong>90-Day Journey:</strong> See all 90 days in one visual grid — green for 100% days, partial for in-progress, and 7/30/60/90-day milestones.</span></div>
+          <div class="onboarding-item"><i data-lucide="chart-no-axes-combined"></i><span><strong>My Insights:</strong> Check your 13-week consistency bars and habit-by-habit completion percentage.</span></div>
+        </div>`
+      },
+      {
+        label: 'SHARE & BACKUP · STEP 4 OF 4',
+        title: 'Celebrate wins & keep data safe',
+        html: `<div class="onboarding-list">
+          <div class="onboarding-item"><i data-lucide="share-2"></i><span><strong>Auto Share Pop-up:</strong> Hit 100% on any day and Reset 90 will invite you to share a 9:16 Story card (with <em>reset90.co.in</em> watermark).</span></div>
+          <div class="onboarding-item"><i data-lucide="download"></i><span><strong>100% Private on Device:</strong> Your data stays on your device. Use <em>Challenge settings → Export backup</em> anytime to save a JSON copy.</span></div>
+        </div>`
+      }
+    ];
+    const current = steps[onboardingStep];
+    $('#onboarding-step-label').textContent = current.label;
+    $('#onboarding-title').textContent = current.title;
+    $('#onboarding-body').innerHTML = current.html;
+    $('#onboarding-dots').innerHTML = steps.map((_, idx) => `<span class="onboarding-dot ${idx === onboardingStep ? 'active' : ''}"></span>`).join('');
+    $('#onboarding-prev').hidden = onboardingStep === 0;
+    $('#onboarding-next').textContent = onboardingStep === steps.length - 1 ? 'Start Day 1' : 'Next';
+    icons();
+  }
+  function openOnboarding(startAt = 0) {
+    const dialog = $('#onboarding-dialog');
+    if (!dialog) return;
+    onboardingStep = startAt;
+    renderOnboardingStep();
+    dialog.showModal();
+  }
+  function closeOnboarding(markSeen = true) {
+    if (markSeen) setOnboarded();
+    $('#onboarding-dialog')?.close();
+  }
   function openDayComplete() {
     const dialog = $('#day-complete-dialog');
     if (!dialog) return;
@@ -384,6 +452,28 @@
       if (err && err.name !== 'AbortError') toast('Could not share Story card.');
     }
   });
+  $('#onboarding-next')?.addEventListener('click', () => {
+    if (onboardingStep < 3) {
+      onboardingStep += 1;
+      renderOnboardingStep();
+    } else {
+      closeOnboarding(true);
+      toast('Welcome to Reset 90. Day 1 starts now!');
+    }
+  });
+  $('#onboarding-prev')?.addEventListener('click', () => {
+    if (onboardingStep > 0) {
+      onboardingStep -= 1;
+      renderOnboardingStep();
+    }
+  });
+  $('#onboarding-skip')?.addEventListener('click', () => closeOnboarding(true));
+  $('#onboarding-skip-x')?.addEventListener('click', () => closeOnboarding(true));
+  $('#replay-onboarding')?.addEventListener('click', () => {
+    $('#settings-dialog')?.close();
+    openOnboarding(0);
+  });
   setView(location.hash.slice(1));
+  if (!getOnboarded()) openOnboarding(0);
   if (startupMessage) { $('#save-status').textContent = 'Not saved - export a backup'; toast(startupMessage); }
 })();
