@@ -40,7 +40,7 @@
     <div class="sidebar-bottom"><button class="nav-item" id="plans-button"><i data-lucide="crown"></i><span class="nav-label-full">Free &amp; Pro plans</span><span class="nav-label-short">Plans</span></button><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
   </aside>
   <main>
-    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live" id="phase-pill">INITIATE</span> <span class="micro-tag" id="shields-pill">🛡️ 1 SHIELD</span></div><div class="topbar-right"><button type="button" class="icon-button" id="sound-toggle" title="Toggle lock-in sound" aria-label="Toggle lock-in sound"><i data-lucide="volume-2"></i></button><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
+    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live" id="phase-pill">INITIATE</span> <span class="micro-tag" id="shields-pill">🛡️ 1 SHIELD</span></div><div class="topbar-right"><button type="button" class="icon-button" id="sound-toggle" title="Toggle lock-in sound" aria-label="Toggle lock-in sound"><i data-lucide="volume-2"></i></button><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><button type="button" class="avatar" id="profile-button" title="Your Reset Pass" aria-label="Open your profile">YOU</button></div></header>
     <div class="page">
       <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><div class="intro-actions"><button class="button secondary" id="blueprint-button"><i data-lucide="layers"></i>Blueprints</button><button class="button secondary" id="share-button"><i data-lucide="share-2"></i>Share card</button><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></div></section>
       <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p class="banner-quote">"Give yourself 90 honest days — and watch your entire life shift."</p><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-emblem-panel" aria-label="Reset 90 brand emblem"><div class="banner-medallion"><img class="logo-light" src="assets/reset90-mark-sage.png" alt="Reset 90"><img class="logo-dark" src="assets/reset90-mark-night.png" alt="Reset 90"></div><span class="banner-emblem-caption">90 DAYS TO REWRITE YOUR ROUTINE</span></div></section>
@@ -163,6 +163,97 @@
       </div>
     </div>
   </div>
+  <dialog id="profile-dialog" class="profile-sheet" aria-labelledby="profile-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="dialog-heading">
+      <div><div class="eyebrow">YOUR RESET PASS</div><h2 id="profile-title">Profile &amp; Hub</h2></div>
+      <button type="button" class="icon-button" data-close="profile-dialog" aria-label="Close profile"><i data-lucide="x"></i></button>
+    </div>
+
+    <section class="profile-identity">
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-lg" id="profile-avatar-preview">YOU</div>
+        <div class="profile-identity-meta">
+          <strong id="profile-display-name">Your Space</strong>
+          <button type="button" class="micro-tag is-live" id="profile-plan-badge">STARTER</button>
+        </div>
+      </div>
+      <div class="avatar-color-picker" role="group" aria-label="Avatar color">
+        <button type="button" class="swatch-btn" data-avatar-color="sage" aria-label="Sage green"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="coral" aria-label="Warm coral"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="obsidian" aria-label="Obsidian dark"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="slate" aria-label="Cool slate"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="amber" aria-label="Soft amber"></button>
+      </div>
+      <label for="profile-name-input">Name or handle</label>
+      <input type="text" id="profile-name-input" maxlength="40" placeholder="e.g. Nikita or @nikita">
+      <label for="profile-why-input">My 90-day why</label>
+      <input type="text" id="profile-why-input" maxlength="120" placeholder="e.g. Calmer mornings &amp; stronger focus.">
+      <label class="profile-check-row"><input type="checkbox" id="profile-show-on-card"><span>Show my name on Share Cards</span></label>
+    </section>
+
+    <section class="profile-stats-strip" aria-label="Your progress snapshot">
+      <div class="pstat"><span class="pstat-lbl">Total XP</span><strong id="profile-xp">0 XP</strong></div>
+      <div class="pstat"><span class="pstat-lbl">Blueprint</span><strong id="profile-blueprint-name">Personal</strong></div>
+      <div class="pstat"><span class="pstat-lbl">Shields</span><strong id="profile-shields">🛡️ 1</strong></div>
+    </section>
+
+    <div class="profile-section-lbl eyebrow">SHORTCUTS</div>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-row" id="profile-memories-btn">
+        <span class="pm-left"><i data-lucide="sparkles"></i><span>My memories &amp; photos</span></span>
+        <span class="pm-right" id="profile-memories-meta">0 notes</span>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-share-btn">
+        <span class="pm-left"><i data-lucide="share-2"></i><span>Share my progress card</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="profile-section-lbl eyebrow">BACKUP &amp; PREFERENCES</div>
+    <div class="profile-backup-card">
+      <div class="profile-backup-head">
+        <span>Device backup</span>
+        <span class="micro-tag" id="profile-backup-status">Never backed up</span>
+      </div>
+      <div class="backup-actions">
+        <button type="button" class="button secondary" id="profile-export-btn"><i data-lucide="download"></i>Export</button>
+        <button type="button" class="button secondary" id="profile-import-btn"><i data-lucide="upload"></i>Import</button>
+      </div>
+    </div>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-row" id="profile-sound-toggle">
+        <span class="pm-left"><i data-lucide="volume-2"></i><span>Sound &amp; haptics</span></span>
+        <span class="pm-right" id="profile-sound-meta">On</span>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-theme-toggle">
+        <span class="pm-left"><i data-lucide="moon"></i><span>Appearance</span></span>
+        <span class="pm-right" id="profile-theme-meta">Light</span>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-settings-btn">
+        <span class="pm-left"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="profile-section-lbl eyebrow">HELP &amp; ABOUT</div>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-row" id="profile-tour-btn">
+        <span class="pm-left"><i data-lucide="compass"></i><span>Replay quick tour</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-splash-btn">
+        <span class="pm-left"><i data-lucide="play-circle"></i><span>Replay intro animation</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <a class="profile-menu-row" id="profile-feedback-link" href="mailto:support.reset90@gmail.com?subject=Reset%2090%20Feedback">
+        <span class="pm-left"><i data-lucide="mail"></i><span>Send feedback / report bug</span></span>
+        <i data-lucide="arrow-up-right"></i>
+      </a>
+    </div>
+
+    <p class="profile-footer-note">100% private on this device · Reset 90 v1.0.0</p>
+  </dialog>
   <dialog id="plans-dialog" aria-labelledby="plans-title">
     <div class="dialog-heading">
       <div><div class="eyebrow">RESET 90 MEMBERSHIP</div><h2 id="plans-title">Starter vs. Reset 90 Pro</h2></div>

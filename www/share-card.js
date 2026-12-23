@@ -147,7 +147,7 @@
       .map(h => h.name);
   }
 
-  function renderShareCard(canvas, { state, day, template = 'obsidian', bgImage = null }) {
+  function renderShareCard(canvas, { state, day, template = 'obsidian', bgImage = null, displayName = '' }) {
     const C = root.ResetCore;
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
@@ -160,6 +160,7 @@
     const todayStats = C.dayStats(state, dayNum);
     const badge = getBlueprintLabel(state);
     const doneHabits = getCompletedHabitNames(state, dayNum);
+    const cleanName = typeof displayName === 'string' ? displayName.trim().slice(0, 32) : '';
 
     if (template === 'transparent') {
       if (bgImage) {
@@ -200,6 +201,11 @@
       ctx.font = '500 28px "DM Sans", system-ui, sans-serif';
       ctx.fillText(summaryLine, WIDTH / 2, 1480);
 
+      if (cleanName) {
+        ctx.fillStyle = 'rgba(245, 245, 247, 0.72)';
+        ctx.font = '600 24px "DM Sans", system-ui, sans-serif';
+        ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, 1655);
+      }
       drawWatermark(ctx, WIDTH / 2, 1730, 0.92);
       return;
     }
@@ -254,6 +260,11 @@
         ctx.fillText(lbl, colsX[idx], statsY + 40);
       });
 
+      if (cleanName) {
+        ctx.fillStyle = 'rgba(245, 245, 247, 0.68)';
+        ctx.font = '600 24px "DM Sans", system-ui, sans-serif';
+        ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, 1660);
+      }
       drawWatermark(ctx, WIDTH / 2, 1735, 0.9);
       return;
     }
@@ -312,6 +323,11 @@
       ctx.fillText(`${todayStats.done} of ${state.habits.length} daily promises kept`, WIDTH / 2, pillStartY + 80);
     }
 
+    if (cleanName) {
+      ctx.fillStyle = 'rgba(245, 245, 247, 0.68)';
+      ctx.font = '600 22px "DM Sans", system-ui, sans-serif';
+      ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, cardY + cardH - 148);
+    }
     drawWatermark(ctx, WIDTH / 2, cardY + cardH - 85, 0.85);
   }
 

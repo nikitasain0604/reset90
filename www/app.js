@@ -5,6 +5,21 @@
   const ONBOARDED_KEY = 'reset90.onboarded.v1';
   const THEME_KEY = 'reset90.theme.v1';
   const SOUND_KEY = 'reset90.sound.v1';
+  const PROFILE_KEY = 'reset90.profile.v1';
+  const LAST_BACKUP_KEY = 'reset90.last_backup.v1';
+  const AVATAR_COLORS = ['sage', 'coral', 'obsidian', 'slate', 'amber'];
+  let profile = { name: '', why: '', color: 'sage', showOnCard: false };
+  try {
+    const savedProfile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    if (savedProfile && typeof savedProfile === 'object') {
+      profile = {
+        name: typeof savedProfile.name === 'string' ? savedProfile.name.slice(0, 40) : '',
+        why: typeof savedProfile.why === 'string' ? savedProfile.why.slice(0, 120) : '',
+        color: AVATAR_COLORS.includes(savedProfile.color) ? savedProfile.color : 'sage',
+        showOnCard: Boolean(savedProfile.showOnCard)
+      };
+    }
+  } catch {}
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const icon = name => `<i data-lucide="${escape(name)}"></i>`;
@@ -559,7 +574,10 @@
   $('#export-data').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = `reset90-backup-${C.localDate()}.json`; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000); toast('Backup exported.');
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    try { localStorage.setItem(LAST_BACKUP_KEY, C.localDate()); } catch {}
+    refreshProfileBackupBadge();
+    toast('Backup exported.');
   });
   $('#import-data').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', async event => {
@@ -808,7 +826,8 @@
       state,
       day: selectedDay,
       template: shareTemplate,
-      bgImage: shareBgImage
+      bgImage: shareBgImage,
+      displayName: profile.showOnCard ? profile.name : ''
     });
   }
   function openShareCard() {
@@ -1093,6 +1112,148 @@
   });
   $('#pro-plan-cta')?.addEventListener('click', () => {
     toast('Plan preview mode — Google Play Billing connects on Play Store launch.');
+  });
+  function saveProfile() {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {}
+  }
+  function getInitials(rawName) {
+    const cleaned = (rawName || '').replace(/^@+/, '').trim();
+    if (!cleaned) return 'YOU';
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return cleaned.slice(0, 2).toUpperCase();
+  }
+  function applyAvatarVisual(el) {
+    if (!el) return;
+    AVATAR_COLORS.forEach(c => el.classList.remove(`avatar-theme-${c}`));
+    el.classList.add(`avatar-theme-${profile.color}`);
+    el.textContent = getInitials(profile.name);
+  }
+  function syncProfileIdentityUI() {
+    applyAvatarVisual($('#profile-button'));
+    applyAvatarVisual($('#profile-avatar-preview'));
+    if ($('#profile-display-name')) {
+      $('#profile-display-name').textContent = profile.name.trim() || 'Your Space';
+    }
+    document.querySelectorAll('[data-avatar-color]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.avatarColor === profile.color);
+    });
+  }
+  function refreshProfileBackupBadge() {
+    const badge = $('#profile-backup-status');
+    if (!badge) return;
+    let last = '';
+    try { last = localStorage.getItem(LAST_BACKUP_KEY) || ''; } catch {}
+    const today = C.localDate();
+    if (last === today) {
+      badge.textContent = 'Backed up today';
+      badge.className = 'micro-tag is-live';
+    } else if (last) {
+      badge.textContent = `Last: ${last}`;
+      badge.className = 'micro-tag';
+    } else {
+      const loggedDays = Object.keys(state.entries || {}).length;
+      badge.textContent = 'Never backed up';
+      badge.className = loggedDays >= 3 ? 'micro-tag is-warn' : 'micro-tag';
+    }
+  }
+  async function openProfileSheet() {
+    const dialog = $('#profile-dialog');
+    if (!dialog) return;
+    syncProfileIdentityUI();
+    $('#profile-name-input').value = profile.name;
+    $('#profile-why-input').value = profile.why;
+    $('#profile-show-on-card').checked = profile.showOnCard;
+
+    const stats = C.analytics(state);
+    let rescues = 0;
+    for (let d = 1; d <= stats.elapsed; d++) rescues += C.rescueCount ? C.rescueCount(state, d) : 0;
+    const pureDone = Math.max(0, stats.done - rescues);
+    const totalXp = pureDone * 10 + rescues * 5;
+    $('#profile-xp').textContent = `${totalXp} XP`;
+    const bp = C.BLUEPRINTS && C.BLUEPRINTS[state.blueprint || 'personal'];
+    $('#profile-blueprint-name').textContent = bp ? bp.name.replace(/\s*\(.*\)$/, '') : 'Personal';
+    const shields = C.shieldsCount ? C.shieldsCount(state) : 0;
+    $('#profile-shields').textContent = `🛡️ ${shields}`;
+
+    const noteCount = Object.values(state.notes || {}).filter(n => typeof n === 'string' && n.trim()).length;
+    let photoCount = 0;
+    if (window.ResetMoments) {
+      const allPhotos = await window.ResetMoments.getAllPhotos();
+      photoCount = Object.values(allPhotos).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+    }
+    $('#profile-memories-meta').textContent = photoCount ? `${noteCount} notes · ${photoCount} photos` : `${noteCount} notes`;
+
+    refreshProfileBackupBadge();
+    $('#profile-sound-meta').textContent = soundEnabled ? 'On' : 'Muted';
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    $('#profile-theme-meta').textContent = isDark ? 'Night' : 'Light';
+    const dayNum = Math.max(1, stats.elapsed);
+    const subject = encodeURIComponent(`Reset 90 Feedback (v1.0.0 · Day ${dayNum})`);
+    const body = encodeURIComponent('Hi Reset 90 team,\n\n');
+    $('#profile-feedback-link').href = `mailto:support.reset90@gmail.com?subject=${subject}&body=${body}`;
+
+    dialog.showModal();
+    icons();
+  }
+  syncProfileIdentityUI();
+  $('#profile-button')?.addEventListener('click', openProfileSheet);
+  $('#profile-name-input')?.addEventListener('input', event => {
+    profile.name = event.target.value.slice(0, 40);
+    saveProfile();
+    syncProfileIdentityUI();
+  });
+  $('#profile-why-input')?.addEventListener('input', event => {
+    profile.why = event.target.value.slice(0, 120);
+    saveProfile();
+  });
+  $('#profile-show-on-card')?.addEventListener('change', event => {
+    profile.showOnCard = Boolean(event.target.checked);
+    saveProfile();
+  });
+  document.querySelectorAll('[data-avatar-color]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!AVATAR_COLORS.includes(btn.dataset.avatarColor)) return;
+      profile.color = btn.dataset.avatarColor;
+      saveProfile();
+      syncProfileIdentityUI();
+    });
+  });
+  $('#profile-plan-badge')?.addEventListener('click', () => {
+    $('#profile-dialog')?.close();
+    $('#plans-dialog')?.showModal();
+    icons();
+  });
+  $('#profile-memories-btn')?.addEventListener('click', () => {
+    $('#profile-dialog')?.close();
+    openMemoriesReplay();
+  });
+  $('#profile-share-btn')?.addEventListener('click', () => {
+    $('#profile-dialog')?.close();
+    openShareCard();
+  });
+  $('#profile-export-btn')?.addEventListener('click', () => $('#export-data')?.click());
+  $('#profile-import-btn')?.addEventListener('click', () => $('#import-data')?.click());
+  $('#profile-sound-toggle')?.addEventListener('click', () => {
+    $('#sound-toggle')?.click();
+    $('#profile-sound-meta').textContent = soundEnabled ? 'On' : 'Muted';
+  });
+  $('#profile-theme-toggle')?.addEventListener('click', () => {
+    $('#theme-toggle')?.click();
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    $('#profile-theme-meta').textContent = isDark ? 'Night' : 'Light';
+  });
+  $('#profile-settings-btn')?.addEventListener('click', () => {
+    $('#profile-dialog')?.close();
+    openSettings();
+  });
+  $('#profile-tour-btn')?.addEventListener('click', () => {
+    $('#profile-dialog')?.close();
+    openOnboarding(0);
+  });
+  $('#profile-splash-btn')?.addEventListener('click', () => {
+    $('#profile-dialog')?.close();
+    runLaunchSplash();
   });
   setView(location.hash.slice(1));
   runLaunchSplash();
