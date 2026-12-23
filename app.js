@@ -78,20 +78,20 @@
     }
     return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
   }
-  let lockAudioUrls = null;
+  let lockAudioPlayers = null;
   function getLockAudio(type) {
-    if (!lockAudioUrls && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
-      lockAudioUrls = {
-        done: createChimeWavUrl(620, 960, 0.14, 0.42),
-        rescue: createChimeWavUrl(480, 620, 0.13, 0.36),
-        missed: createChimeWavUrl(300, 210, 0.12, 0.28)
+    if (!lockAudioPlayers && typeof Blob !== 'undefined' && typeof URL !== 'undefined' && typeof Audio !== 'undefined') {
+      lockAudioPlayers = {
+        done: new Audio(createChimeWavUrl(640, 820, 0.11, 0.42)),
+        rescue: new Audio(createChimeWavUrl(540, 660, 0.11, 0.42)),
+        missed: new Audio(createChimeWavUrl(480, 380, 0.11, 0.42))
       };
+      Object.values(lockAudioPlayers).forEach(player => {
+        player.preload = 'auto';
+        player.volume = 0.7;
+      });
     }
-    const url = lockAudioUrls?.[type] || lockAudioUrls?.done;
-    if (!url || typeof Audio === 'undefined') return null;
-    const audio = new Audio(url);
-    audio.preload = 'auto';
-    return audio;
+    return lockAudioPlayers?.[type] || lockAudioPlayers?.done || null;
   }
   const markGestureUnlocked = () => { audioUnlockedByGesture = true; };
   document.addEventListener('pointerdown', markGestureUnlocked, { once: true, passive: true });
@@ -99,10 +99,13 @@
   function playLockSound(type = 'done') {
     if (!soundEnabled) return;
     try {
-      if (navigator.vibrate) navigator.vibrate(type === 'done' ? 18 : 10);
+      if (navigator.vibrate) navigator.vibrate(14);
       const audio = getLockAudio(type);
-      if (audio) {
-        audio.currentTime = 0;
+      if (audio && lockAudioPlayers) {
+        Object.values(lockAudioPlayers).forEach(player => {
+          player.pause();
+          player.currentTime = 0;
+        });
         audio.play().catch(() => {});
       }
     } catch {}
