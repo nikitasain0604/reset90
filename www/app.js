@@ -279,6 +279,8 @@
   function setView(next) {
     view = ['today', 'journey', 'insights', 'widget'].includes(next) ? next : 'today';
     document.querySelectorAll('.view').forEach(element => { element.hidden = element.id !== `${view}-view`; });
+    if ($('.challenge-banner')) $('.challenge-banner').hidden = view !== 'journey';
+    if ($('.stat-grid')) $('.stat-grid').hidden = view !== 'insights';
     document.querySelectorAll('[data-view]').forEach(element => { element.classList.toggle('active', element.dataset.view === view); element.setAttribute('aria-current', element.dataset.view === view ? 'page' : 'false'); });
     const copy = {
       today: ['YOUR NEXT CHAPTER', 'Make room for you.', "A fresh start. Small promises. A day that's yours."],
