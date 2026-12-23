@@ -188,3 +188,12 @@ h1,h2,h3{letter-spacing:-0.015em}
   .banner-medallion{width:84px;height:84px;padding:9px}
   .banner-emblem-caption{font-size:6.5px;letter-spacing:.9px}
 }
+
+/* Pixel-exact transparent user logo (Light Sage + Night Obsidian) */
+.brand-mark{background:var(--mint);border:1px solid rgba(38,93,70,.14);padding:5px;border-radius:50%;overflow:hidden}
+.brand-mark img,.banner-medallion img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-dark{display:none!important}
+[data-theme="dark"] .logo-light{display:none!important}
+[data-theme="dark"] .logo-dark{display:block!important}
+.banner-medallion{padding:18px}
+@media(max-width:740px){.banner-medallion{padding:12px}}
