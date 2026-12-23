@@ -626,3 +626,52 @@ html,body{max-width:100%;overflow-x:hidden}
 .widget-option .w-sage-ring span{font-size:10px}
 .widget-option .w-matrix-grid{gap:2px}
 @media(max-width:640px){.widget-gallery{grid-template-columns:1fr}}
+
+/* Month-by-Month 90-Day Calendar View (Mobile + Desktop Responsive) */
+.journey-head{flex-wrap:wrap;gap:12px;align-items:flex-end}
+.journey-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.journey-grid.is-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.cal-month{background:var(--surface-elevated);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.cal-month-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cal-month-head strong{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--ink)}
+.cal-month-head span{font-family:var(--mono);font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal-weekdays,.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal-weekdays span{text-align:center;font-family:var(--mono);font-size:9.5px;font-weight:600;color:var(--muted);padding-bottom:2px}
+.cal-empty{aspect-ratio:1}
+.cal-day{
+  aspect-ratio:1;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  padding:2px;
+  color:var(--ink);
+  transition:transform .12s ease,border-color .15s ease;
+  font-variant-numeric:tabular-nums;
+}
+.cal-day:hover{transform:translateY(-1px);border-color:var(--green)}
+.cal-day strong{font-size:12.5px;font-weight:600;line-height:1}
+.cal-day small{font-family:var(--mono);font-size:7.5px;color:var(--muted);line-height:1}
+.cal-day.future{opacity:.55;border-style:dashed;background:transparent}
+.cal-day.complete{background:var(--green);border-color:var(--green);color:#fff}
+.cal-day.complete small{color:rgba(255,255,255,.8)}
+.cal-day.partial{background:var(--mint);border-color:color-mix(in srgb,var(--green) 35%,var(--line));color:var(--ink)}
+.cal-day.partial small{color:var(--green)}
+.cal-day.missed{background:color-mix(in srgb,var(--coral) 16%,var(--surface-elevated));border-color:color-mix(in srgb,var(--coral) 45%,var(--line))}
+.cal-day.missed small{color:var(--coral)}
+.cal-day.is-today{box-shadow:0 0 0 2px var(--surface-elevated),0 0 0 3.5px var(--green)}
+.cal-day.selected{outline:2px solid var(--coral);outline-offset:1px}
+@media(max-width:740px){
+  .journey-grid.is-calendar{grid-template-columns:1fr;gap:12px}
+  .cal-month{padding:12px;border-radius:12px;gap:8px}
+  .cal-weekdays,.cal-days{gap:4px}
+  .cal-day{border-radius:7px}
+  .cal-day strong{font-size:11.5px}
+  .cal-day small{font-size:6.5px}
+  .journey-controls{width:100%;justify-content:space-between;gap:8px}
+  .journey-head .legend{gap:8px;font-size:8.5px}
+}

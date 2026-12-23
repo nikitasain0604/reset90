@@ -205,14 +205,66 @@
     dialog.showModal();
     icons();
   }
+  const JOURNEY_MODE_KEY = 'reset90.journey_mode.v1';
+  let journeyMode = 'calendar';
+  try {
+    const savedMode = localStorage.getItem(JOURNEY_MODE_KEY);
+    if (savedMode === 'grid' || savedMode === 'calendar') journeyMode = savedMode;
+  } catch {}
   function renderJourney() {
-    $('#journey-grid').innerHTML = Array.from({ length: 90 }, (_, index) => {
-      const day = index + 1;
-      const stats = C.dayStats(state, day);
-      const future = !canLog(day);
-      const style = future ? 'future' : stats.percent === 100 ? 'complete' : stats.done ? 'partial' : stats.missed ? 'missed' : '';
-      return `<button class="journey-day ${style} ${selectedDay === day ? 'selected' : ''}" data-day="${day}" aria-label="Day ${day}, ${future ? 'upcoming' : `${stats.done} of ${state.habits.length} done`}"><strong>${String(day).padStart(2, '0')}</strong><span>${future ? 'Upcoming' : stats.done || stats.missed ? `${stats.done}/${state.habits.length}` : 'Not logged'}</span></button>`;
-    }).join('');
+    const container = $('#journey-grid');
+    if (!container) return;
+    document.querySelectorAll('[data-journey-mode]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.journeyMode === journeyMode);
+    });
+    const todayIso = C.localDate();
+    if (journeyMode === 'calendar') {
+      container.classList.add('is-calendar');
+      const months = [];
+      const monthMap = new Map();
+      for (let day = 1; day <= 90; day++) {
+        const d = C.dateFor(state.start, day - 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        if (!monthMap.has(key)) {
+          const bucket = {
+            title: d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }).toUpperCase(),
+            days: [],
+            completeCount: 0
+          };
+          monthMap.set(key, bucket);
+          months.push(bucket);
+        }
+        const st = C.dayStats(state, day);
+        if (st.percent === 100) monthMap.get(key).completeCount++;
+        monthMap.get(key).days.push({ day, date: d, stats: st });
+      }
+      const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+      container.innerHTML = months.map(month => {
+        const firstOffset = (month.days[0].date.getDay() + 6) % 7;
+        const blanks = Array.from({ length: firstOffset }, () => '<span class="cal-empty" aria-hidden="true"></span>').join('');
+        const cells = month.days.map(({ day, date, stats }) => {
+          const future = !canLog(day);
+          const style = future ? 'future' : stats.percent === 100 ? 'complete' : stats.done ? 'partial' : stats.missed ? 'missed' : '';
+          const isToday = C.localDate(date) === todayIso;
+          const label = `Day ${day}, ${dateLabel(date, { weekday: 'short', month: 'short', day: 'numeric' })}: ${future ? 'upcoming' : `${stats.done} of ${state.habits.length} done`}`;
+          return `<button type="button" class="cal-day ${style} ${isToday ? 'is-today' : ''} ${selectedDay === day ? 'selected' : ''}" data-day="${day}" aria-label="${escape(label)}"><strong>${date.getDate()}</strong><small>D${day}</small></button>`;
+        }).join('');
+        return `<section class="cal-month">
+          <div class="cal-month-head"><strong>${escape(month.title)}</strong><span>${month.completeCount}/${month.days.length} done</span></div>
+          <div class="cal-weekdays" aria-hidden="true">${weekdays.map(w => `<span>${w}</span>`).join('')}</div>
+          <div class="cal-days">${blanks}${cells}</div>
+        </section>`;
+      }).join('');
+    } else {
+      container.classList.remove('is-calendar');
+      container.innerHTML = Array.from({ length: 90 }, (_, index) => {
+        const day = index + 1;
+        const stats = C.dayStats(state, day);
+        const future = !canLog(day);
+        const style = future ? 'future' : stats.percent === 100 ? 'complete' : stats.done ? 'partial' : stats.missed ? 'missed' : '';
+        return `<button class="journey-day ${style} ${selectedDay === day ? 'selected' : ''}" data-day="${day}" aria-label="Day ${day}, ${future ? 'upcoming' : `${stats.done} of ${state.habits.length} done`}"><strong>${String(day).padStart(2, '0')}</strong><span>${future ? 'Upcoming' : stats.done || stats.missed ? `${stats.done}/${state.habits.length}` : 'Not logged'}</span></button>`;
+      }).join('');
+    }
     $('#milestones').innerHTML = [7, 30, 60, 90].map(day => {
       const loggedDays = Array.from({ length: day }, (_, index) => C.dayStats(state, index + 1)).filter(stats => stats.done + stats.missed > 0).length;
       return `<div class="milestone ${loggedDays === day ? 'achieved' : ''}">${icon(day === 90 ? 'trophy' : 'flag')}<span>${day}-day check-ins<br>${loggedDays}/${day} days logged</span></div>`;
@@ -905,6 +957,14 @@
   $('#widget-gallery')?.addEventListener('click', event => {
     const card = event.target.closest('[data-widget-pick]');
     if (card) setWidgetStyle(card.dataset.widgetPick);
+  });
+  document.querySelectorAll('[data-journey-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      journeyMode = btn.dataset.journeyMode === 'grid' ? 'grid' : 'calendar';
+      try { localStorage.setItem(JOURNEY_MODE_KEY, journeyMode); } catch {}
+      renderJourney();
+      icons();
+    });
   });
   function syncSoundButton() {
     const btn = $('#sound-toggle');
