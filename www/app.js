@@ -3,6 +3,7 @@
   const C = ResetCore;
   const KEY = 'reset90.challenge.v1';
   const ONBOARDED_KEY = 'reset90.onboarded.v1';
+  const THEME_KEY = 'reset90.theme.v1';
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const icon = name => `<i data-lucide="${escape(name)}"></i>`;
@@ -509,6 +510,19 @@
   $('#replay-onboarding')?.addEventListener('click', () => {
     $('#settings-dialog')?.close();
     openOnboarding(0);
+  });
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    const btn = $('#theme-toggle');
+    if (btn) btn.innerHTML = icon(next === 'dark' ? 'sun' : 'moon');
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
+    icons();
+  }
+  try { applyTheme(localStorage.getItem(THEME_KEY) || 'light'); } catch { applyTheme('light'); }
+  $('#theme-toggle')?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
   });
   setView(location.hash.slice(1));
   if (!getOnboarded()) openOnboarding(0);

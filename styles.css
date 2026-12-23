@@ -76,3 +76,82 @@ dialog::backdrop{background:rgba(19,29,25,.45);backdrop-filter:blur(4px)}
 .brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
 .banner-photo{background-color:#111115;background-image:url('assets/reset90-mark.png');background-size:160px 160px;background-position:center 42%}
 @media(max-width:740px){.banner-photo{background-size:94px 94px}}
+
+/* 20-Year UI/UX Expert System: Soothing Botanical Light + Obsidian Night Mode */
+:root{
+  --ink:#192b24;
+  --muted:#5a6b63;
+  --green:#265d46;
+  --mint:#e4efe8;
+  --line:#e2e9e4;
+  --coral:#c95f52;
+  --paper:#f4f7f5;
+  --white:#ffffff;
+  --surface-elevated:#ffffff;
+  --shadow-sm:0 2px 10px rgba(25,43,36,.035);
+  --shadow-md:0 10px 28px rgba(25,43,36,.07);
+}
+[data-theme="dark"]{
+  --ink:#edf2ef;
+  --muted:#9aa8a1;
+  --green:#52b788;
+  --mint:#192c23;
+  --line:#24302a;
+  --coral:#e07a6d;
+  --paper:#0d1210;
+  --white:#141b18;
+  --surface-elevated:#17201c;
+  --shadow-sm:0 2px 10px rgba(0,0,0,.25);
+  --shadow-md:0 12px 32px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+body{background:var(--paper);color:var(--ink);transition:background .2s ease,color .2s ease}
+h1,h2,h3{letter-spacing:-0.015em}
+.stat strong,.donut strong,.journey-day strong,.breakdown-score{font-variant-numeric:tabular-nums}
+.sidebar{background:var(--white);border-right-color:var(--line)}
+.topbar{border-bottom-color:var(--line)}
+.summary-panel,.reflection,.insight-summary,.habit-row,.blueprint-card{background:var(--surface-elevated);border-color:var(--line);box-shadow:var(--shadow-sm)}
+.habit-row{border-radius:10px;padding:12px 14px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.habit-row:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);border-color:#cddbd2}
+[data-theme="dark"] .habit-row:hover{border-color:#2f4439}
+[data-theme="dark"] .button:not(.primary){background:#1a2420;border-color:#2a3832;color:var(--ink)}
+[data-theme="dark"] dialog{background:#141b18;color:var(--ink);border-color:#28362f}
+[data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{background:#0f1512;color:var(--ink);border-color:#2a3832}
+[data-theme="dark"] .blueprint-pill{background:#1a2420;border-color:#2a3832;color:var(--ink)}
+[data-theme="dark"] .tour-popover{background:#17201c;color:var(--ink);border-color:#2a3832}
+[data-theme="dark"] .week-day,[data-theme="dark"] .journey-day{background:#17201c;border-color:#26332c;color:var(--ink)}
+[data-theme="dark"] .donut>div{background:var(--surface-elevated)}
+
+/* Framed Jewel-Box Challenge Banner (eliminates harsh black edge clash) */
+.challenge-banner{
+  background:linear-gradient(135deg,var(--mint) 0%,#dce9e0 100%);
+  border:1px solid #d1e0d6;
+  border-radius:14px;
+  box-shadow:var(--shadow-sm);
+  grid-template-columns:minmax(0,1fr) 236px;
+  align-items:stretch;
+}
+[data-theme="dark"] .challenge-banner{
+  background:linear-gradient(135deg,#16241d 0%,#121c17 100%);
+  border-color:#25372e;
+}
+[data-theme="dark"] .banner-quote,[data-theme="dark"] .banner-copy h2{color:var(--ink)}
+[data-theme="dark"] .banner-copy .eyebrow,[data-theme="dark"] .banner-copy p,[data-theme="dark"] .banner-footer{color:var(--muted)}
+.banner-photo{
+  margin:14px;
+  border-radius:12px;
+  background-color:#111115;
+  background-image:url('assets/reset90-mark.jpg');
+  background-size:132px 132px;
+  background-position:center 40%;
+  min-height:178px;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 10px 26px rgba(17,17,21,.18);
+}
+.banner-photo .photo-caption{bottom:10px;left:10px;right:10px;text-align:center;border-radius:6px}
+@media(max-width:740px){
+  .sidebar{background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}
+  [data-theme="dark"] .sidebar{background:rgba(20,27,24,.92)}
+  .challenge-banner{grid-template-columns:minmax(0,1fr) 124px}
+  .banner-photo{margin:10px 10px 10px 0;background-size:78px 78px;background-position:center 38%;min-height:150px}
+}
