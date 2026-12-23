@@ -750,3 +750,12 @@ dialog.profile-sheet{
 .profile-backup-card .backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .profile-backup-card .button{min-height:34px;padding:6px 10px;font-size:12px}
 .profile-footer-note{text-align:center;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:18px}
+
+/* Interactive Plan Toggle & Billing Cycle Switcher */
+.plan-card{cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,transform .15s ease,opacity .18s ease;display:flex;flex-direction:column;justify-content:space-between}
+.plan-card:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.plan-card:not(.is-selected){opacity:.78;border-color:var(--line);box-shadow:none}
+.plan-card.is-selected{opacity:1;border:2px solid var(--green);background:var(--surface-elevated);box-shadow:0 14px 32px rgba(38,93,70,.12)}
+.plan-card .button{margin-top:auto}
+.billing-cycle-switch{margin:4px 0 2px;width:fit-content}
+.billing-cycle-switch .category-tab{padding:4px 8px;font-size:9.5px}

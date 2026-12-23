@@ -1093,25 +1093,118 @@
     $('#settings-dialog')?.close();
     runLaunchSplash();
   });
+  const PLAN_KEY = 'reset90.plan_preview.v1';
+  let previewPlan = 'pro';
+  let planCurrency = 'INR';
+  let billingCycle = '90d';
+  try {
+    const savedPlan = localStorage.getItem(PLAN_KEY);
+    if (savedPlan === 'starter' || savedPlan === 'pro') previewPlan = savedPlan;
+  } catch {}
+  const PLAN_PRICES = {
+    INR: {
+      '90d': ['₹399', '/ 90 days', 'Matches one full 90-day reset · Save 33%'],
+      annual: ['₹999', '/ year', 'Best value · ~₹83/mo · 7-day free trial'],
+      monthly: ['₹199', '/ month', 'Flexible monthly billing · Cancel anytime']
+    },
+    USD: {
+      '90d': ['$14.99', '/ 90 days', 'Matches one full 90-day reset · Save 28%'],
+      annual: ['$29.99', '/ year', 'Best value · ~$2.50/mo · 7-day free trial'],
+      monthly: ['$6.99', '/ month', 'Flexible monthly billing · Cancel anytime']
+    }
+  };
+  function syncPlanUI() {
+    const isPro = previewPlan === 'pro';
+    document.querySelectorAll('[data-plan-select]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.planSelect === previewPlan);
+    });
+    document.querySelectorAll('[data-plan-currency]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.planCurrency === planCurrency);
+    });
+    document.querySelectorAll('[data-billing-cycle]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.billingCycle === billingCycle);
+    });
+    const starterCard = $('#plan-card-starter');
+    const proCard = $('#plan-card-pro');
+    if (starterCard) {
+      starterCard.classList.toggle('is-selected', !isPro);
+      starterCard.setAttribute('aria-pressed', String(!isPro));
+    }
+    if (proCard) {
+      proCard.classList.toggle('is-selected', isPro);
+      proCard.setAttribute('aria-pressed', String(isPro));
+    }
+    const statusBadge = $('#plan-status-badge');
+    if (statusBadge) {
+      statusBadge.textContent = isPro ? 'PREVIEW · PRO' : 'PREVIEW · STARTER';
+      statusBadge.classList.toggle('is-live', isPro);
+    }
+    const profileBadge = $('#profile-plan-badge');
+    if (profileBadge) {
+      profileBadge.textContent = isPro ? 'PRO PREVIEW' : 'STARTER';
+      profileBadge.classList.toggle('is-pro-tag', isPro);
+      profileBadge.classList.toggle('is-live', !isPro);
+    }
+    const starterBtn = $('#starter-select-btn');
+    if (starterBtn) {
+      starterBtn.textContent = isPro ? 'Switch to Starter preview' : '✓ Active: Starter (Free)';
+      starterBtn.classList.toggle('primary', !isPro);
+      starterBtn.classList.toggle('secondary', isPro);
+    }
+    const proBtn = $('#pro-plan-cta');
+    if (proBtn) {
+      proBtn.textContent = isPro ? '✓ Active: Reset 90 Pro Preview' : 'Switch to Reset 90 Pro preview';
+      proBtn.classList.toggle('primary', isPro);
+      proBtn.classList.toggle('secondary', !isPro);
+    }
+    const [amount, unit, note] = PLAN_PRICES[planCurrency][billingCycle];
+    if ($('#pro-price-main')) $('#pro-price-main').innerHTML = `${amount} <small>${unit}</small>`;
+    if ($('#pro-price-alt')) $('#pro-price-alt').textContent = note;
+  }
+  function setPreviewPlan(nextPlan, notify = false) {
+    if (nextPlan !== 'starter' && nextPlan !== 'pro') return;
+    previewPlan = nextPlan;
+    try { localStorage.setItem(PLAN_KEY, nextPlan); } catch {}
+    syncPlanUI();
+    if (notify) {
+      toast(nextPlan === 'pro' ? 'Switched to Reset 90 Pro preview.' : 'Switched to Starter (Free) preview.');
+    }
+  }
+  syncPlanUI();
   $('#plans-button')?.addEventListener('click', () => {
+    syncPlanUI();
     $('#plans-dialog')?.showModal();
     icons();
   });
-  document.querySelectorAll('[data-plan-currency]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const cur = btn.dataset.planCurrency;
-      document.querySelectorAll('[data-plan-currency]').forEach(el => el.classList.toggle('active', el === btn));
-      if (cur === 'USD') {
-        $('#pro-price-main').innerHTML = '$14.99 <small>/ 90 days</small>';
-        $('#pro-price-alt').textContent = 'Annual: $29.99/yr · Monthly: $6.99/mo';
-      } else {
-        $('#pro-price-main').innerHTML = '₹399 <small>/ 90 days</small>';
-        $('#pro-price-alt').textContent = 'Annual: ₹999/yr · Monthly: ₹199/mo';
+  document.querySelectorAll('[data-plan-select]').forEach(btn => {
+    btn.addEventListener('click', () => setPreviewPlan(btn.dataset.planSelect, true));
+  });
+  document.querySelectorAll('[data-plan-card]').forEach(card => {
+    card.addEventListener('click', event => {
+      if (event.target.closest('button')) return;
+      setPreviewPlan(card.dataset.planCard, true);
+    });
+    card.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        setPreviewPlan(card.dataset.planCard, true);
       }
     });
   });
-  $('#pro-plan-cta')?.addEventListener('click', () => {
-    toast('Plan preview mode — Google Play Billing connects on Play Store launch.');
+  $('#starter-select-btn')?.addEventListener('click', () => setPreviewPlan('starter', true));
+  $('#pro-plan-cta')?.addEventListener('click', () => setPreviewPlan('pro', true));
+  document.querySelectorAll('[data-plan-currency]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      planCurrency = btn.dataset.planCurrency === 'USD' ? 'USD' : 'INR';
+      syncPlanUI();
+    });
+  });
+  document.querySelectorAll('[data-billing-cycle]').forEach(btn => {
+    btn.addEventListener('click', event => {
+      event.stopPropagation();
+      billingCycle = btn.dataset.billingCycle;
+      syncPlanUI();
+    });
   });
   function saveProfile() {
     try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {}

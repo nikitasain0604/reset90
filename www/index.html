@@ -186,7 +186,7 @@
         <button type="button" class="swatch-btn" data-avatar-color="amber" aria-label="Soft amber"></button>
       </div>
       <label for="profile-name-input">Name or handle</label>
-      <input type="text" id="profile-name-input" maxlength="40" placeholder="e.g. Nikita or @nikita">
+      <input type="text" id="profile-name-input" maxlength="40" placeholder="Your name or @handle">
       <label for="profile-why-input">My 90-day why</label>
       <input type="text" id="profile-why-input" maxlength="120" placeholder="e.g. Calmer mornings &amp; stronger focus.">
       <label class="profile-check-row"><input type="checkbox" id="profile-show-on-card"><span>Show my name on Share Cards</span></label>
@@ -260,14 +260,18 @@
       <button type="button" class="icon-button" data-close="plans-dialog" aria-label="Close plans"><i data-lucide="x"></i></button>
     </div>
     <div class="plans-toolbar">
+      <div class="widget-style-switch" role="group" aria-label="Preview plan mode">
+        <button type="button" class="category-tab" data-plan-select="starter">Starter</button>
+        <button type="button" class="category-tab active" data-plan-select="pro">Reset 90 Pro</button>
+      </div>
       <div class="widget-style-switch" role="group" aria-label="Currency">
         <button type="button" class="category-tab active" data-plan-currency="INR">INR ₹</button>
         <button type="button" class="category-tab" data-plan-currency="USD">USD $</button>
       </div>
-      <span class="micro-tag is-live" id="plan-status-badge">PREVIEW · ALL UNLOCKED</span>
+      <span class="micro-tag is-live" id="plan-status-badge">PREVIEW · PRO</span>
     </div>
     <div class="plans-grid">
-      <article class="plan-card">
+      <article class="plan-card" id="plan-card-starter" data-plan-card="starter" role="button" tabindex="0" aria-pressed="false">
         <div class="plan-card-head">
           <span class="micro-tag">STARTER</span>
           <strong class="plan-price">Free</strong>
@@ -281,12 +285,18 @@
           <li>✓ Obsidian Story share card</li>
           <li>✓ Private local storage &amp; JSON backup</li>
         </ul>
+        <button type="button" class="button secondary full" id="starter-select-btn">Switch to Starter preview</button>
       </article>
-      <article class="plan-card is-pro">
+      <article class="plan-card is-pro is-selected" id="plan-card-pro" data-plan-card="pro" role="button" tabindex="0" aria-pressed="true">
         <div class="plan-card-head">
           <span class="micro-tag is-pro-tag">RESET 90 PRO</span>
+          <div class="widget-style-switch billing-cycle-switch" role="group" aria-label="Billing cycle">
+            <button type="button" class="category-tab active" data-billing-cycle="90d">90 Days</button>
+            <button type="button" class="category-tab" data-billing-cycle="annual">Annual</button>
+            <button type="button" class="category-tab" data-billing-cycle="monthly">Monthly</button>
+          </div>
           <strong class="plan-price" id="pro-price-main">₹399 <small>/ 90 days</small></strong>
-          <p class="muted small" id="pro-price-alt">Annual: ₹999/yr · Monthly: ₹199/mo</p>
+          <p class="muted small" id="pro-price-alt">Matches one full 90-day reset · Save 33%</p>
         </div>
         <ul class="plan-features">
           <li>✦ All 7 global blueprints (Exam, Fitness, Career...)</li>
@@ -295,12 +305,12 @@
           <li>✦ 90-Day Memory Replay timeline</li>
           <li>✦ All 3 Story templates + photo overlays</li>
           <li>✦ Streak Shields &amp; Mini / Rescue mode</li>
-          <li>✦ Obsidian Bento &amp; Sage Glass widgets</li>
+          <li>✦ All 4 Home Screen Widget styles</li>
         </ul>
-        <button type="button" class="button primary full" id="pro-plan-cta">Start 7-Day Free Trial (Coming via Play Billing)</button>
+        <button type="button" class="button primary full" id="pro-plan-cta">Active: Reset 90 Pro Preview</button>
       </article>
     </div>
-    <p class="field-note">Note: This is a local plan preview. Live payments will be processed securely through Google Play Billing when published.</p>
+    <p class="field-note">Note: Toggle between Starter and Pro to preview plan states locally. Live payments will connect securely via Google Play Billing on launch.</p>
   </dialog>
   <dialog id="memories-dialog" aria-labelledby="memories-title">
     <div class="dialog-heading">
