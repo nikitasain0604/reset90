@@ -46,46 +46,64 @@
   let effortTimer;
   let toastTimer;
   let audioCtx;
-  function ensureAudioReady() {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!audioCtx) audioCtx = new Ctx();
-    return audioCtx;
+  let audioUnlockedByGesture = false;
+  function createChimeWavUrl(startFreq, endFreq, durationSec = 0.14, volume = 0.42) {
+    const sampleRate = 22050;
+    const numSamples = Math.floor(sampleRate * durationSec);
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples * 2, true);
+    let phase = 0;
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      const frac = i / numSamples;
+      const freq = startFreq + (endFreq - startFreq) * frac;
+      phase += (2 * Math.PI * freq) / sampleRate;
+      const env = Math.min(1, t / 0.008) * Math.pow(1 - frac, 1.8);
+      const sample = Math.sin(phase) * env * volume;
+      view.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, Math.round(sample * 32767))), true);
+    }
+    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
   }
-  const unlockAudioOnce = () => {
-    try {
-      const ctx = ensureAudioReady();
-      if (ctx && ctx.state === 'suspended') ctx.resume();
-    } catch {}
-  };
-  document.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
-  document.addEventListener('keydown', unlockAudioOnce, { once: true, passive: true });
-  function scheduleLockTone(ctx, type) {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type === 'missed' ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(type === 'done' ? 580 : type === 'rescue' ? 480 : 280, now);
-    if (type === 'done') osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-    gain.gain.setValueAtTime(0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.15);
+  let lockAudioUrls = null;
+  function getLockAudio(type) {
+    if (!lockAudioUrls && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+      lockAudioUrls = {
+        done: createChimeWavUrl(620, 960, 0.14, 0.42),
+        rescue: createChimeWavUrl(480, 620, 0.13, 0.36),
+        missed: createChimeWavUrl(300, 210, 0.12, 0.28)
+      };
+    }
+    const url = lockAudioUrls?.[type] || lockAudioUrls?.done;
+    if (!url || typeof Audio === 'undefined') return null;
+    const audio = new Audio(url);
+    audio.preload = 'auto';
+    return audio;
   }
+  const markGestureUnlocked = () => { audioUnlockedByGesture = true; };
+  document.addEventListener('pointerdown', markGestureUnlocked, { once: true, passive: true });
+  document.addEventListener('keydown', markGestureUnlocked, { once: true, passive: true });
   function playLockSound(type = 'done') {
     if (!soundEnabled) return;
     try {
       if (navigator.vibrate) navigator.vibrate(type === 'done' ? 18 : 10);
-      const ctx = ensureAudioReady();
-      if (!ctx) return;
-      if (ctx.state === 'running') {
-        scheduleLockTone(ctx, type);
-      } else {
-        ctx.resume().then(() => {
-          if (ctx.state === 'running') scheduleLockTone(ctx, type);
-        }).catch(() => {});
+      const audio = getLockAudio(type);
+      if (audio) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
       }
     } catch {}
   }
@@ -1048,7 +1066,7 @@
     });
   });
   function playIntroChime() {
-    if (!soundEnabled) return;
+    if (!soundEnabled || !audioUnlockedByGesture) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
