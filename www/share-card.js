@@ -17,47 +17,74 @@
     ctx.closePath();
   }
 
-  function drawWatermark(ctx, centerX, baseY, opacity = 0.85) {
+  function drawWatermark(ctx, centerX, baseY, opacity = 0.95) {
     ctx.save();
     ctx.globalAlpha = opacity;
 
-    // Enso-style broken reset ring + geometric "90" mark
-    const iconX = centerX - 150;
+    const r = 30;
+    const gap = 22;
+    ctx.font = '700 38px "DM Sans", system-ui, -apple-system, sans-serif';
+    const titleText = 'RESET 90';
+    const titleW = ctx.measureText(titleText).width;
+
+    ctx.font = '500 25px "DM Sans", system-ui, -apple-system, sans-serif';
+    const urlText = 'reset90.co.in';
+    const urlW = ctx.measureText(urlText).width;
+
+    const textW = Math.max(titleW, urlW);
+    const totalW = r * 2 + gap + textW;
+    const startX = centerX - totalW / 2;
+    const iconX = startX + r;
     const iconY = baseY;
+
+    // Subtle frosted dark pill so watermark pops cleanly on any photo
+    const padX = 28;
+    const padY = 18;
+    drawRoundedRect(ctx, startX - padX, baseY - r - padY, totalW + padX * 2, r * 2 + padY * 2, 24);
+    ctx.fillStyle = 'rgba(10, 10, 13, 0.52)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Enso-style broken reset ring + geometric "90" mark
     ctx.strokeStyle = '#F5F5F7';
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = 6;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(iconX, iconY, 22, -Math.PI * 0.72, Math.PI * 0.42);
+    ctx.arc(iconX, iconY, r - 2, -Math.PI * 0.72, Math.PI * 0.42);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(iconX, iconY, 22, Math.PI * 0.65, Math.PI * 1.15);
+    ctx.arc(iconX, iconY, r - 2, Math.PI * 0.65, Math.PI * 1.15);
     ctx.stroke();
 
-    // Vermilion hanko dot accent
+    // Vermilion diamond accent
+    ctx.save();
+    ctx.translate(iconX + (r - 4) * Math.cos(-Math.PI * 0.25), iconY + (r - 4) * Math.sin(-Math.PI * 0.25));
+    ctx.rotate(Math.PI / 4);
     ctx.fillStyle = '#FF3B30';
-    ctx.beginPath();
-    ctx.arc(iconX + 19, iconY - 11, 4.5, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(-5, -5, 10, 10);
+    ctx.restore();
 
     // "90" inside ring
     ctx.fillStyle = '#F5F5F7';
-    ctx.font = '700 18px "DM Sans", system-ui, -apple-system, sans-serif';
+    ctx.font = '700 24px "DM Sans", system-ui, -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('90', iconX, iconY + 1);
 
     // Brand lockup text
+    const textX = startX + r * 2 + gap;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#F5F5F7';
-    ctx.font = '700 28px "DM Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText('RESET 90', iconX + 42, iconY - 2);
+    ctx.font = '700 38px "DM Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText(titleText, textX, iconY - 1);
 
-    ctx.fillStyle = 'rgba(245, 245, 247, 0.72)';
-    ctx.font = '500 20px "DM Sans", system-ui, -apple-system, sans-serif';
-    ctx.fillText('reset90.co.in', iconX + 42, iconY + 23);
+    ctx.fillStyle = 'rgba(245, 245, 247, 0.82)';
+    ctx.font = '500 25px "DM Sans", system-ui, -apple-system, sans-serif';
+    ctx.fillText(urlText, textX, iconY + 29);
 
     ctx.restore();
   }
