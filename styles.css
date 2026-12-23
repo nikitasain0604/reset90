@@ -155,3 +155,36 @@ h1,h2,h3{letter-spacing:-0.015em}
   .challenge-banner{grid-template-columns:minmax(0,1fr) 124px}
   .banner-photo{margin:10px 10px 10px 0;background-size:78px 78px;background-position:center 38%;min-height:150px}
 }
+
+/* Harmonious Botanical Emblem (Zero harsh black boxes in Light Mode) */
+.brand-mark{background:transparent;border-radius:50%;overflow:visible}
+.emblem-bg{fill:var(--mint);stroke:rgba(38,93,70,.16);stroke-width:1}
+.emblem-ring{stroke:var(--green)}
+.emblem-dot{fill:var(--coral)}
+.emblem-text{fill:var(--ink)}
+.challenge-banner{grid-template-columns:minmax(0,1fr) 230px;align-items:center}
+.banner-emblem-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 24px 22px 8px}
+.banner-medallion{
+  width:126px;
+  height:126px;
+  border-radius:50%;
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(38,93,70,.14);
+  box-shadow:0 12px 30px rgba(38,93,70,.08),inset 0 1px 0 rgba(255,255,255,.9);
+  display:grid;
+  place-items:center;
+  padding:14px;
+}
+[data-theme="dark"] .banner-medallion{
+  background:rgba(255,255,255,.06);
+  border-color:rgba(255,255,255,.12);
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+.banner-medallion svg{width:100%;height:100%}
+.banner-emblem-caption{font-size:8.5px;font-weight:650;letter-spacing:1.3px;color:var(--muted);text-align:center}
+@media(max-width:740px){
+  .challenge-banner{grid-template-columns:minmax(0,1fr) 124px}
+  .banner-emblem-panel{padding:14px 12px 14px 0;gap:8px}
+  .banner-medallion{width:84px;height:84px;padding:9px}
+  .banner-emblem-caption{font-size:6.5px;letter-spacing:.9px}
+}
