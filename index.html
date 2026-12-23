@@ -105,21 +105,24 @@
       <button type="button" class="button primary" id="day-complete-share"><i data-lucide="share-2"></i>Share on Social Media</button>
     </div>
   </dialog>
-  <dialog id="onboarding-dialog" aria-labelledby="onboarding-title">
-    <div class="dialog-heading">
-      <div><div class="eyebrow" id="onboarding-step-label">WELCOME TO RESET 90 · STEP 1 OF 4</div><h2 id="onboarding-title">90 days can change your life.</h2></div>
-      <button type="button" class="icon-button" id="onboarding-skip-x" aria-label="Skip onboarding"><i data-lucide="x"></i></button>
-    </div>
-    <div id="onboarding-body" class="onboarding-body"></div>
-    <div class="onboarding-dots" id="onboarding-dots" aria-hidden="true"></div>
-    <div class="onboarding-actions">
-      <button type="button" class="text-button" id="onboarding-skip">Skip &amp; don't show again</button>
-      <div class="onboarding-nav">
-        <button type="button" class="button secondary" id="onboarding-prev" hidden>Back</button>
-        <button type="button" class="button primary" id="onboarding-next">Next</button>
+  <div id="tour-layer" class="tour-layer" hidden aria-live="polite">
+    <div id="tour-spotlight" class="tour-spotlight"></div>
+    <div id="tour-popover" class="tour-popover" role="dialog" aria-labelledby="tour-title">
+      <div class="tour-head">
+        <span class="eyebrow" id="tour-step-label">STEP 1 OF 7</span>
+        <button type="button" class="icon-button" id="tour-skip-x" aria-label="Skip tour"><i data-lucide="x"></i></button>
+      </div>
+      <h3 id="tour-title"></h3>
+      <p id="tour-desc"></p>
+      <div class="tour-actions">
+        <button type="button" class="text-button" id="tour-skip">Skip tour</button>
+        <div class="onboarding-nav">
+          <button type="button" class="button secondary" id="tour-prev" hidden>Back</button>
+          <button type="button" class="button primary" id="tour-next">Next</button>
+        </div>
       </div>
     </div>
-  </dialog>
+  </div>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

@@ -56,3 +56,17 @@ dialog::backdrop{background:rgba(19,29,25,.45);backdrop-filter:blur(4px)}
 .onboarding-dot.active{width:22px;background:var(--green)}
 .onboarding-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .onboarding-nav{display:flex;gap:8px}
+
+/* Balanced Challenge Banner Logo + Interactive Spotlight Tour */
+.challenge-banner{grid-template-columns:minmax(0,1fr) 260px}
+.banner-photo{background-color:#0a0a0d;background-image:url('assets/reset90-mark.jpg');background-size:170px 170px;background-repeat:no-repeat;background-position:center 42%;min-height:205px;border-left:1px solid rgba(27,46,39,.08)}
+.banner-photo .photo-caption{background:rgba(10,10,13,.82);color:#f5f5f7;border:1px solid rgba(255,255,255,.14);letter-spacing:1.1px;font-size:8px}
+@media(max-width:740px){.challenge-banner{grid-template-columns:minmax(0,1fr) 128px}.banner-photo{background-size:98px 98px;background-position:center 38%;min-height:170px}.banner-photo .photo-caption{font-size:6px;padding:4px}}
+.tour-layer{position:fixed;inset:0;z-index:1000;pointer-events:auto}
+.tour-spotlight{position:fixed;border-radius:10px;border:2px solid var(--green);box-shadow:0 0 0 9999px rgba(15,24,20,.64),0 0 0 6px rgba(45,106,79,.22);transition:top .22s ease,left .22s ease,width .22s ease,height .22s ease;pointer-events:none}
+.tour-popover{position:fixed;width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 20px 50px rgba(15,24,20,.28);display:grid;gap:10px;z-index:1001;transition:top .22s ease,left .22s ease}
+.tour-head{display:flex;justify-content:space-between;align-items:center}
+.tour-head .eyebrow{color:var(--green)}
+.tour-popover h3{font-size:16px;color:var(--ink);margin:0}
+.tour-popover p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.tour-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;flex-wrap:wrap}
