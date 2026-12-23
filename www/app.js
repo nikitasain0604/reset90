@@ -822,13 +822,17 @@
   function renderSharePreview() {
     const canvas = $('#share-preview');
     if (!canvas || !window.ResetShareCard) return;
-    window.ResetShareCard.renderShareCard(canvas, {
+    const draw = () => window.ResetShareCard.renderShareCard(canvas, {
       state,
       day: selectedDay,
       template: shareTemplate,
       bgImage: shareBgImage,
       displayName: profile.showOnCard ? profile.name : ''
     });
+    draw();
+    if (window.ResetShareCard.ensureBrandLogo) {
+      window.ResetShareCard.ensureBrandLogo().then(() => draw());
+    }
   }
   function openShareCard() {
     document.querySelectorAll('[data-share-template]').forEach(btn => {
