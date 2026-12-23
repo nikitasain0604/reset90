@@ -108,14 +108,14 @@
     },
     exam: {
       id: 'exam',
-      name: 'Exam Sprint (UPSC / JEE / NEET)',
-      subtitle: 'High-focus 90-day study & revision protocol',
+      name: 'Exam Sprint',
+      subtitle: 'High-focus 90-day study, recall & revision protocol',
       badge: 'EXAM PREP',
       habits: [
-        { id: 'deep_study', name: 'Deep study block', target: '6 hours distraction-free study', category: 'Mind', icon: 'book-open' },
-        { id: 'mcqs', name: 'Practice MCQs', target: 'Solve & review 50+ questions', category: 'Mind', icon: 'circle-check' },
-        { id: 'revision', name: 'Active revision', target: '60 minutes spaced repetition', category: 'Mind', icon: 'notebook-pen' },
-        { id: 'no_reels', name: 'Zero Reels & Shorts', target: 'No short-form scrolling today', category: 'Self-care', icon: 'lock-keyhole' },
+        { id: 'deep_study', name: 'Deep study block', target: 'Focus distraction-free study', category: 'Mind', icon: 'book-open' },
+        { id: 'practice_q', name: 'Practice problems', target: 'Solve & review daily questions', category: 'Mind', icon: 'circle-check' },
+        { id: 'revision', name: 'Active recall & revision', target: '45 minutes spaced repetition', category: 'Mind', icon: 'notebook-pen' },
+        { id: 'no_reels', name: 'Zero short-form scrolling', target: 'Stay off Reels, Shorts & TikTok', category: 'Self-care', icon: 'lock-keyhole' },
         { id: 'walk_break', name: 'Movement break', target: '30 minutes walk or stretch', category: 'Movement', icon: 'footprints' },
         { id: 'sleep_exam', name: 'Recovery sleep', target: '7-8 hours consistent sleep', category: 'Self-care', icon: 'moon' }
       ]
@@ -146,6 +146,48 @@
         { id: 'deep_work', name: '90m Deep work', target: 'Single-task priority sprint', category: 'Mind', icon: 'briefcase-business' },
         { id: 'read_disc', name: 'Read 20 pages', target: 'Non-fiction or skill book', category: 'Mind', icon: 'book-open' },
         { id: 'journal_disc', name: 'Evening reset log', target: 'Reflect & plan tomorrow', category: 'Self-care', icon: 'notebook-pen' }
+      ]
+    },
+    career: {
+      id: 'career',
+      name: 'Career & Skill Mastery',
+      subtitle: '90-day upskilling, deep work & daily momentum',
+      badge: 'CAREER',
+      habits: [
+        { id: 'skill_hour', name: '60m Skill practice', target: 'Learn & build core craft', category: 'Mind', icon: 'briefcase-business' },
+        { id: 'deep_focus', name: '90m Deep work', target: 'Single-task high-impact work', category: 'Mind', icon: 'flame' },
+        { id: 'read_career', name: 'Read & synthesize', target: '20 pages or 1 technical article', category: 'Mind', icon: 'book-open' },
+        { id: 'outreach', name: 'Meaningful connection', target: 'Reach out or share 1 update', category: 'Other', icon: 'sparkles' },
+        { id: 'stretch_desk', name: 'Posture & walk break', target: '25 minutes away from desk', category: 'Movement', icon: 'footprints' },
+        { id: 'plan_next', name: 'Plan tomorrow top 3', target: 'Set tomorrow priorities tonight', category: 'Self-care', icon: 'notebook-pen' }
+      ]
+    },
+    creator: {
+      id: 'creator',
+      name: 'Creator & Deep Build',
+      subtitle: 'Ship consistently for 90 days without burnout',
+      badge: 'CREATOR',
+      habits: [
+        { id: 'create_block', name: '90m Create / Ship', target: 'Build or write before consuming', category: 'Mind', icon: 'sparkles' },
+        { id: 'publish_one', name: 'Share 1 piece of work', target: 'Post, commit, or ship progress', category: 'Other', icon: 'flame' },
+        { id: 'study_craft', name: 'Study great work', target: '30 minutes craft analysis', category: 'Mind', icon: 'book-open' },
+        { id: 'no_scroll_am', name: 'No morning scrolling', target: 'Zero feeds first 2 hours', category: 'Self-care', icon: 'lock-keyhole' },
+        { id: 'walk_ideas', name: 'Offline walk', target: '30 minutes without podcasts', category: 'Movement', icon: 'footprints' },
+        { id: 'sleep_creator', name: 'Protect sleep', target: '7-8 hours recovery', category: 'Self-care', icon: 'moon' }
+      ]
+    },
+    mindfulness: {
+      id: 'mindfulness',
+      name: 'Calm & Mental Clarity',
+      subtitle: 'Lower stress, sleep deeper & stay grounded',
+      badge: 'MINDFULNESS',
+      habits: [
+        { id: 'breathwork', name: '15m Stillness', target: 'Meditation or breathwork', category: 'Mind', icon: 'flower-2' },
+        { id: 'sunlight_walk', name: 'Morning sunlight', target: '20 minutes outdoor walk', category: 'Movement', icon: 'sun' },
+        { id: 'hydrate_calm', name: 'Mindful hydration', target: '2.5L water across the day', category: 'Nutrition', icon: 'droplets' },
+        { id: 'whole_meals', name: 'Nourishing meals', target: 'Eat slowly without screens', category: 'Nutrition', icon: 'salad' },
+        { id: 'digital_sunset', name: 'Digital sunset', target: 'No screens 45m before bed', category: 'Self-care', icon: 'moon' },
+        { id: 'gratitude_log', name: 'Evening gratitude', target: 'Write 1 happy moment today', category: 'Self-care', icon: 'heart' }
       ]
     }
   };

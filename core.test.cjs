@@ -47,7 +47,7 @@ test('blueprints provide valid 90-day sprint presets and applyBlueprint resets e
   const base = core.initialState();
   base.entries[1] = { steps: 'done' };
   base.notes[1] = 'old note';
-  for (const id of ['personal', 'exam', 'fitness', 'discipline']) {
+  for (const id of ['personal', 'exam', 'fitness', 'discipline', 'career', 'creator', 'mindfulness']) {
     assert.ok(core.BLUEPRINTS[id], `Missing blueprint: ${id}`);
     const next = core.applyBlueprint(base, id);
     assert.ok(next);
