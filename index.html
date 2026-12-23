@@ -28,7 +28,7 @@
     <div class="sidebar-bottom"><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
   </aside>
   <main>
-    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live">90D · ACTIVE</span></div><div class="topbar-right"><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
+    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live" id="phase-pill">INITIATE</span> <span class="micro-tag" id="shields-pill">🛡️ 1 SHIELD</span></div><div class="topbar-right"><button type="button" class="icon-button" id="sound-toggle" title="Toggle lock-in sound" aria-label="Toggle lock-in sound"><i data-lucide="volume-2"></i></button><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
     <div class="page">
       <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><div class="intro-actions"><button class="button secondary" id="blueprint-button"><i data-lucide="layers"></i>Blueprints</button><button class="button secondary" id="share-button"><i data-lucide="share-2"></i>Share card</button><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></div></section>
       <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p class="banner-quote">"Give yourself 90 honest days — and watch your entire life shift."</p><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-emblem-panel" aria-label="Reset 90 brand emblem"><div class="banner-medallion"><img class="logo-light" src="assets/reset90-mark-sage.png" alt="Reset 90"><img class="logo-dark" src="assets/reset90-mark-night.png" alt="Reset 90"></div><span class="banner-emblem-caption">90 DAYS TO REWRITE YOUR ROUTINE</span></div></section>
@@ -41,7 +41,7 @@
       <section id="today-view" class="view">
         <div class="daily-layout"><section class="daily-main"><div class="section-heading"><div><div class="eyebrow" id="selected-date"></div><h2 id="selected-heading">Your daily rituals</h2></div><div class="day-nav"><button class="icon-button" id="previous-day" title="Previous day" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="today-button" id="go-today">Today</button><button class="icon-button" id="next-day" title="Next day" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div></div>
         <div class="week-strip" id="week-strip" aria-label="Choose a day"></div>
-        <div class="habit-toolbar"><div class="category-tabs" role="group" aria-label="Filter habits" id="category-tabs"></div><span class="habit-count" id="habit-count"></span></div>
+        <div class="habit-toolbar"><div class="category-tabs" role="group" aria-label="Filter habits" id="category-tabs"></div><div class="toolbar-right"><button type="button" class="category-tab" id="pending-filter" aria-pressed="false">Pending only</button><span class="habit-count" id="habit-count"></span></div></div>
         <div id="future-notice" class="notice" hidden>This day is still ahead. Your check-in opens on this date.</div>
         <div class="habit-list" id="habit-list"></div>
         <div class="legend"><span><span class="legend-dot done"></span>Done</span><span><span class="legend-dot missed"></span>Missed</span><span><span class="legend-dot blank"></span>Not logged</span><button id="clear-day" class="text-button">Clear this day</button></div>
@@ -153,6 +153,13 @@
           <button type="button" class="button primary" id="tour-next">Next</button>
         </div>
       </div>
+    </div>
+  </div>
+  <div id="effort-pill" class="effort-pill" hidden role="status">
+    <span id="effort-label">Locked! How was it?</span>
+    <div class="effort-actions">
+      <button type="button" class="effort-btn" data-effort="easy">🔥 Easy</button>
+      <button type="button" class="effort-btn" data-effort="tough">😮‍💨 Tough</button>
     </div>
   </div>
   <div id="toast" class="toast" role="status" hidden></div>

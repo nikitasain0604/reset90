@@ -267,3 +267,21 @@ h1,h2,h3{letter-spacing:-0.015em}
 .phone-dock{display:flex;justify-content:center;gap:18px;padding-top:2px}
 .phone-dock span{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12)}
 .phone-stage[data-wallpaper="sage"] .phone-dock span{background:rgba(255,255,255,.45);border-color:rgba(255,255,255,.6)}
+
+/* Behavioral Psychology Upgrades: Hold-to-Commit, Swipe-to-Lock, Rescue Mini, Effort Pill */
+.toolbar-right{display:flex;align-items:center;gap:10px}
+.habit-row{position:relative;overflow:hidden;touch-action:pan-y;user-select:none}
+.habit-row::before{content:"LOCK IN ✓";position:absolute;inset:0 auto 0 0;width:120px;display:flex;align-items:center;padding-left:18px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--green);opacity:0;pointer-events:none;transition:opacity .15s}
+.habit-row.swiping::before{opacity:1}
+.status-button.done{position:relative;overflow:visible}
+.status-button.done.holding::after{content:"";position:absolute;inset:-4px;border-radius:10px;border:2px solid var(--green);animation:hold-ring .42s linear forwards;pointer-events:none}
+@keyframes hold-ring{0%{transform:scale(.85);opacity:.3}100%{transform:scale(1.12);opacity:1}}
+.status-button.rescue[aria-pressed="true"]{background:#d97706;border-color:#d97706;color:#fff;animation:tactile-pop .22s ease-out}
+.habit-status.rescue{color:#b45309;font-weight:600}
+.xp-float{position:absolute;right:18px;top:8px;font-family:var(--mono);font-size:11px;font-weight:700;color:var(--green);pointer-events:none;animation:xp-rise .75s ease-out forwards}
+@keyframes xp-rise{0%{opacity:1;transform:translateY(4px) scale(.9)}100%{opacity:0;transform:translateY(-18px) scale(1.06)}}
+.effort-pill{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:950;display:flex;align-items:center;gap:12px;background:#141f1a;color:#f4f6f5;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 16px 40px rgba(0,0,0,.28);font-size:12px;font-weight:500}
+.effort-actions{display:flex;gap:6px}
+.effort-btn{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:600}
+.effort-btn:hover{background:var(--green);border-color:var(--green)}
+@media(max-width:740px){.effort-pill{bottom:78px;width:max-content;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}}

@@ -4,6 +4,7 @@
   const KEY = 'reset90.challenge.v1';
   const ONBOARDED_KEY = 'reset90.onboarded.v1';
   const THEME_KEY = 'reset90.theme.v1';
+  const SOUND_KEY = 'reset90.sound.v1';
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   const icon = name => `<i data-lucide="${escape(name)}"></i>`;
@@ -20,11 +21,55 @@
   } catch { storageAvailable = false; startupMessage = 'Browser storage is unavailable. Export a backup to keep your progress.'; }
   let selectedDay = Math.max(1, C.elapsed(state.start));
   let category = 'All';
+  let pendingOnly = false;
+  let soundEnabled = true;
+  try { soundEnabled = localStorage.getItem(SOUND_KEY) !== '0'; } catch {}
   let view = 'today';
   let shareTemplate = 'obsidian';
   let shareBgImage = null;
   let onboardingStep = 0;
+  let effortTimer;
   let toastTimer;
+  let audioCtx;
+  function playLockSound(type = 'done') {
+    if (!soundEnabled) return;
+    try {
+      if (navigator.vibrate) navigator.vibrate(type === 'done' ? 18 : 10);
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type === 'missed' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(type === 'done' ? 580 : type === 'rescue' ? 480 : 280, now);
+      if (type === 'done') osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    } catch {}
+  }
+  function showEffortPill(habitName) {
+    const pill = $('#effort-pill');
+    if (!pill) return;
+    $('#effort-label').textContent = `Locked "${habitName.slice(0, 22)}" — how did it feel?`;
+    pill.hidden = false;
+    clearTimeout(effortTimer);
+    effortTimer = setTimeout(() => { pill.hidden = true; }, 3500);
+  }
+  function spawnXpFloat(habitId, text = '+10 XP') {
+    const row = document.querySelector(`.habit-row[data-habit-row="${habitId}"]`);
+    if (!row) return;
+    const el = document.createElement('span');
+    el.className = 'xp-float';
+    el.textContent = text;
+    row.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
   const dateLabel = (date, options) => date.toLocaleDateString(undefined, options);
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
   function toast(message) {
@@ -62,6 +107,15 @@
     $('#stat-done').textContent = stats.done;
     $('#stat-days').innerHTML = `${stats.elapsed}<span>/ 90 days</span>`;
     $('#end-date').textContent = `Finish line: ${dateLabel(end, { month: 'short', day: 'numeric' })}`;
+    if ($('#phase-pill') && C.phaseForDay) {
+      const phase = C.phaseForDay(Math.max(1, stats.elapsed));
+      $('#phase-pill').textContent = `${phase.label}`;
+      $('#phase-pill').title = phase.caption;
+    }
+    if ($('#shields-pill') && C.shieldsCount) {
+      const shields = C.shieldsCount(state);
+      $('#shields-pill').textContent = `🛡️ ${shields} ${shields === 1 ? 'SHIELD' : 'SHIELDS'}`;
+    }
   }
   function renderDaily() {
     const date = C.dateFor(state.start, selectedDay - 1);
@@ -83,10 +137,18 @@
     $('#category-tabs').innerHTML = categories.map(name => `<button class="category-tab ${category === name ? 'active' : ''}" data-category-filter="${escape(name)}" aria-pressed="${category === name}">${escape(name)}</button>`).join('');
     $('#habit-count').textContent = `${stats.done}/${state.habits.length} done`;
     $('#future-notice').hidden = writable;
-    $('#habit-list').innerHTML = state.habits.filter(habit => category === 'All' || habit.category === category).map(habit => {
+    const visibleHabits = state.habits.filter(habit => {
+      const catMatch = category === 'All' || habit.category === category;
+      if (!catMatch) return false;
+      if (!pendingOnly) return true;
+      const st = state.entries[selectedDay]?.[habit.id];
+      return st !== 'done' && st !== 'rescue';
+    });
+    $('#habit-list').innerHTML = visibleHabits.length ? visibleHabits.map(habit => {
       const status = state.entries[selectedDay]?.[habit.id];
-      return `<article class="habit-row" data-category="${escape(habit.category)}"><span class="habit-symbol">${icon(habit.icon)}</span><div class="habit-text"><h3>${escape(habit.name)}</h3><p>${escape(habit.target)}</p></div><span class="habit-status ${status || ''}">${status === 'done' ? 'Done' : status === 'missed' ? 'Missed' : ''}</span><div class="status-buttons"><button class="status-button done" data-habit="${escape(habit.id)}" data-status="done" aria-label="${escape(habit.name)}: done" title="Done (click again to clear)" aria-pressed="${status === 'done'}" ${writable ? '' : 'disabled'}>${icon('check')}</button><button class="status-button missed" data-habit="${escape(habit.id)}" data-status="missed" aria-label="${escape(habit.name)}: missed" title="Missed (click again to clear)" aria-pressed="${status === 'missed'}" ${writable ? '' : 'disabled'}>${icon('x')}</button></div></article>`;
-    }).join('');
+      const statusLabel = status === 'done' ? 'Done' : status === 'rescue' ? 'Mini' : status === 'missed' ? 'Missed' : '';
+      return `<article class="habit-row" data-habit-row="${escape(habit.id)}" data-category="${escape(habit.category)}"><span class="habit-symbol">${icon(habit.icon)}</span><div class="habit-text"><h3>${escape(habit.name)}</h3><p>${escape(habit.target)}</p></div><span class="habit-status ${status || ''}">${statusLabel}</span><div class="status-buttons"><button class="status-button done" data-habit="${escape(habit.id)}" data-status="done" aria-label="${escape(habit.name)}: done" title="Tap or hold to lock in" aria-pressed="${status === 'done'}" ${writable ? '' : 'disabled'}>${icon('check')}</button><button class="status-button rescue" data-habit="${escape(habit.id)}" data-status="rescue" aria-label="${escape(habit.name)}: minimum viable habit" title="Mini / Rescue mode (keeps streak alive)" aria-pressed="${status === 'rescue'}" ${writable ? '' : 'disabled'}>${icon('shield')}</button><button class="status-button missed" data-habit="${escape(habit.id)}" data-status="missed" aria-label="${escape(habit.name)}: missed" title="Missed (click again to clear)" aria-pressed="${status === 'missed'}" ${writable ? '' : 'disabled'}>${icon('x')}</button></div></article>`;
+    }).join('') : `<div class="notice">All habits in this view are locked in for today!</div>`;
     $('#daily-donut').style.background = `conic-gradient(var(--green) ${stats.percent}%, #edf1e9 ${stats.percent}%)`;
     $('#daily-percent').textContent = `${stats.percent}%`;
     $('#daily-done').textContent = stats.done;
@@ -198,6 +260,73 @@
     $('#habit-category').value = habit?.category || 'Mind';
     $('#habit-dialog').showModal();
   }
+  function commitHabitStatus(habitId, nextStatus, { forceSet = false } = {}) {
+    if (!canLog()) return;
+    const wasComplete = C.dayStats(state, selectedDay).percent === 100;
+    const entries = state.entries[selectedDay] ||= {};
+    const clearing = !forceSet && entries[habitId] === nextStatus;
+    if (clearing) delete entries[habitId];
+    else entries[habitId] = nextStatus;
+    save();
+    render();
+    if (!clearing && (nextStatus === 'done' || nextStatus === 'rescue')) {
+      playLockSound(nextStatus);
+      spawnXpFloat(habitId, nextStatus === 'rescue' ? '+5 XP 🛡️' : '+10 XP ✓');
+      const habit = state.habits.find(item => item.id === habitId);
+      if (habit && nextStatus === 'done') showEffortPill(habit.name);
+    } else if (!clearing && nextStatus === 'missed') {
+      playLockSound('missed');
+    }
+    const nowComplete = C.dayStats(state, selectedDay).percent === 100;
+    if (!wasComplete && nowComplete) openDayComplete();
+    const replacement = document.querySelector(`[data-habit="${habitId}"][data-status="${nextStatus}"]`);
+    replacement?.focus({ preventScroll: true });
+  }
+  let holdTimer = null;
+  let holdTriggered = false;
+  document.addEventListener('pointerdown', event => {
+    const doneBtn = event.target.closest('.status-button.done:not(:disabled)');
+    if (doneBtn) {
+      holdTriggered = false;
+      doneBtn.classList.add('holding');
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        holdTriggered = true;
+        doneBtn.classList.remove('holding');
+        commitHabitStatus(doneBtn.dataset.habit, 'done', { forceSet: true });
+      }, 420);
+      return;
+    }
+    const row = event.target.closest('.habit-row');
+    if (row && canLog() && !event.target.closest('button')) {
+      row.dataset.swipeStartX = String(event.clientX);
+    }
+  });
+  document.addEventListener('pointermove', event => {
+    const row = event.target.closest('.habit-row');
+    if (!row || !row.dataset.swipeStartX) return;
+    const dx = Math.max(0, Math.min(96, event.clientX - Number(row.dataset.swipeStartX)));
+    if (dx > 12) {
+      row.classList.add('swiping');
+      row.style.transform = `translateX(${dx}px)`;
+    }
+  });
+  const clearPointerGestures = event => {
+    clearTimeout(holdTimer);
+    document.querySelectorAll('.status-button.done.holding').forEach(el => el.classList.remove('holding'));
+    const row = event.target.closest?.('.habit-row') || document.querySelector('.habit-row.swiping');
+    if (row && row.dataset.swipeStartX) {
+      const dx = event.clientX - Number(row.dataset.swipeStartX);
+      delete row.dataset.swipeStartX;
+      row.classList.remove('swiping');
+      row.style.transform = '';
+      if (dx > 64 && row.dataset.habitRow) {
+        commitHabitStatus(row.dataset.habitRow, 'done', { forceSet: true });
+      }
+    }
+  };
+  document.addEventListener('pointerup', clearPointerGestures);
+  document.addEventListener('pointercancel', clearPointerGestures);
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -206,15 +335,11 @@
     if (button.dataset.day) { selectedDay = Number(button.dataset.day); if (view !== 'today') { location.hash = 'today'; setView('today'); } else render(); }
     if (button.dataset.categoryFilter) { category = button.dataset.categoryFilter; renderDaily(); icons(); }
     if (button.dataset.habit && canLog()) {
-      const wasComplete = C.dayStats(state, selectedDay).percent === 100;
-      const entries = state.entries[selectedDay] ||= {};
-      if (entries[button.dataset.habit] === button.dataset.status) delete entries[button.dataset.habit];
-      else entries[button.dataset.habit] = button.dataset.status;
-      save(); render();
-      const nowComplete = C.dayStats(state, selectedDay).percent === 100;
-      if (!wasComplete && nowComplete) openDayComplete();
-      const replacement = document.querySelector(`[data-habit="${button.dataset.habit}"][data-status="${button.dataset.status}"]`);
-      replacement?.focus({ preventScroll: true });
+      if (holdTriggered && button.dataset.status === 'done') {
+        holdTriggered = false;
+        return;
+      }
+      commitHabitStatus(button.dataset.habit, button.dataset.status);
     }
     if (button.dataset.edit) openHabit(button.dataset.edit);
     if (button.dataset.delete) {
@@ -573,6 +698,34 @@
         preview.classList.toggle('style-sage', style === 'sage');
       }
       if (stage) stage.dataset.wallpaper = style;
+    });
+  });
+  function syncSoundButton() {
+    const btn = $('#sound-toggle');
+    if (!btn) return;
+    btn.innerHTML = icon(soundEnabled ? 'volume-2' : 'volume-x');
+    btn.setAttribute('aria-pressed', String(soundEnabled));
+    icons();
+  }
+  syncSoundButton();
+  $('#sound-toggle')?.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); } catch {}
+    syncSoundButton();
+    if (soundEnabled) playLockSound('done');
+    toast(soundEnabled ? 'Lock-in sound & haptics on.' : 'Sound muted.');
+  });
+  $('#pending-filter')?.addEventListener('click', () => {
+    pendingOnly = !pendingOnly;
+    $('#pending-filter').classList.toggle('active', pendingOnly);
+    $('#pending-filter').setAttribute('aria-pressed', String(pendingOnly));
+    renderDaily();
+    icons();
+  });
+  document.querySelectorAll('.effort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $('#effort-pill').hidden = true;
+      toast(btn.dataset.effort === 'tough' ? 'Tough days build the strongest discipline.' : 'Momentum locked in!');
     });
   });
   setView(location.hash.slice(1));

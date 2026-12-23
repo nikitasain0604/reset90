@@ -66,3 +66,16 @@ test('share card photo validation rejects oversized or non-image files', () => {
   assert.equal(share.validatePhotoFile({ type: 'text/html', size: 1024 }).ok, false);
   assert.equal(share.validatePhotoFile({ type: 'image/jpeg', size: 11 * 1024 * 1024 }).ok, false);
 });
+
+test('identity phases, rescue mode, and streak shields work accurately', () => {
+  const state = core.initialState();
+  assert.equal(core.phaseForDay(1).label, 'INITIATE');
+  assert.equal(core.phaseForDay(20).label, 'MOMENTUM');
+  assert.equal(core.phaseForDay(45).label, 'LOCKED IN');
+  assert.equal(core.phaseForDay(80).label, 'UNSTOPPABLE');
+  state.entries[1] = { steps: 'rescue' };
+  assert.equal(core.validState(state), true);
+  assert.equal(core.rescueCount(state, 1), 1);
+  assert.equal(core.dayStats(state, 1).done, 1);
+  assert.ok(core.shieldsCount(state) >= 1);
+});

@@ -30,9 +30,27 @@
   }
   function dayStats(state, day) {
     const values = state.entries[day] || {};
-    const done = state.habits.filter(habit => values[habit.id] === 'done').length;
+    const done = state.habits.filter(habit => values[habit.id] === 'done' || values[habit.id] === 'rescue').length;
     const missed = state.habits.filter(habit => values[habit.id] === 'missed').length;
     return { done, missed, unlogged: state.habits.length - done - missed, percent: state.habits.length ? Math.round(done / state.habits.length * 100) : 0 };
+  }
+  function rescueCount(state, day) {
+    const values = state.entries[day] || {};
+    return state.habits.filter(habit => values[habit.id] === 'rescue').length;
+  }
+  function phaseForDay(day) {
+    const d = Math.max(1, Math.min(DAYS, Number(day) || 1));
+    if (d <= 14) return { id: 'initiate', label: 'INITIATE', caption: 'Building the base' };
+    if (d <= 30) return { id: 'momentum', label: 'MOMENTUM', caption: 'Habit wiring' };
+    if (d <= 60) return { id: 'locked', label: 'LOCKED IN', caption: 'Identity shift' };
+    return { id: 'unstoppable', label: 'UNSTOPPABLE', caption: 'Final sprint' };
+  }
+  function shieldsCount(state, today = localDate()) {
+    const stats = analytics(state, today);
+    let totalRescues = 0;
+    for (let day = 1; day <= stats.elapsed; day++) totalRescues += rescueCount(state, day);
+    const earned = Math.floor(stats.best / 7) + 1;
+    return Math.max(0, earned - Math.floor(totalRescues / 3));
   }
   function analytics(state, today = localDate()) {
     const count = elapsed(state.start, today);
@@ -65,7 +83,7 @@
     if (!state.entries || typeof state.entries !== 'object' || Array.isArray(state.entries) || !state.notes || typeof state.notes !== 'object' || Array.isArray(state.notes)) return false;
     for (const [day, entries] of Object.entries(state.entries)) {
       if (!/^([1-9]|[1-8][0-9]|90)$/.test(day) || !entries || typeof entries !== 'object' || Array.isArray(entries)) return false;
-      if (!Object.entries(entries).every(([id, value]) => ids.has(id) && ['done', 'missed'].includes(value))) return false;
+      if (!Object.entries(entries).every(([id, value]) => ids.has(id) && ['done', 'missed', 'rescue'].includes(value))) return false;
     }
     return Object.entries(state.notes).every(([day, note]) => /^([1-9]|[1-8][0-9]|90)$/.test(day) && typeof note === 'string' && note.length <= 5000);
   }
@@ -144,7 +162,7 @@
     };
     return validState(next) ? next : null;
   }
-  const api = { DAYS, localDate, dateFor, elapsed, initialState, dayStats, analytics, validState, BLUEPRINTS, applyBlueprint };
+  const api = { DAYS, localDate, dateFor, elapsed, initialState, dayStats, rescueCount, phaseForDay, shieldsCount, analytics, validState, BLUEPRINTS, applyBlueprint };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ResetCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
