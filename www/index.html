@@ -2,34 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#eaf4ee">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>Reset 90 | A little better, every day</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script defer src="lucide.min.js"></script>
   <script defer src="core.js"></script>
+  <script defer src="share-card.js"></script>
+  <script defer src="moments.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <div id="launch-splash" class="launch-splash" aria-label="Reset 90 opening animation">
+    <div class="splash-core">
+      <div class="splash-single-logo">
+        <img class="splash-mark-ghost" src="assets/reset90-mark-night.png" alt="" aria-hidden="true">
+        <img class="splash-mark-sweep" src="assets/reset90-mark-night.png" alt="Reset 90">
+      </div>
+      <div class="splash-counter" id="splash-counter">DAY 01</div>
+      <div class="splash-wordmark">RESET <span>90</span></div>
+    </div>
+    <button type="button" class="splash-skip" id="splash-skip">Skip</button>
+  </div>
   <aside class="sidebar">
-    <a class="brand" href="#today" aria-label="Reset 90 home"><span class="brand-mark"><i data-lucide="sprout"></i></span>reset<span class="brand-number">90</span><span class="brand-dot">.</span></a>
+    <a class="brand" href="#today" aria-label="Reset 90 home"><span class="brand-mark" aria-hidden="true"><img class="logo-light" src="assets/reset90-mark-sage.png" alt=""><img class="logo-dark" src="assets/reset90-mark-night.png" alt=""></span>reset<span class="brand-number">90</span><span class="brand-dot">.</span></a>
     <div class="sidebar-label">YOUR PERSONAL RESET</div>
     <nav aria-label="Main navigation">
-      <button class="nav-item active" data-view="today"><i data-lucide="sun"></i><span>My day</span><i class="nav-arrow" data-lucide="arrow-up-right"></i></button>
-      <button class="nav-item" data-view="journey"><i data-lucide="calendar-days"></i><span>90-day journey</span></button>
-      <button class="nav-item" data-view="insights"><i data-lucide="chart-no-axes-combined"></i><span>My insights</span></button>
+      <button class="nav-item active" data-view="today"><i data-lucide="sun"></i><span class="nav-label-full">My day</span><span class="nav-label-short">My day</span><i class="nav-arrow" data-lucide="arrow-up-right"></i></button>
+      <button class="nav-item" data-view="journey"><i data-lucide="calendar-days"></i><span class="nav-label-full">90-day journey</span><span class="nav-label-short">90 days</span></button>
+      <button class="nav-item" data-view="insights"><i data-lucide="chart-no-axes-combined"></i><span class="nav-label-full">My insights</span><span class="nav-label-short">Insights</span></button>
+      <button class="nav-item" data-view="widget"><i data-lucide="smartphone"></i><span class="nav-label-full">Home widget</span><span class="nav-label-short">Widget</span></button>
     </nav>
     <div class="sidebar-challenge"><span class="eyebrow">ONE DAY AT A TIME</span><div class="serif">Small things.<br>Real change.</div><div class="mini-track"><span id="side-progress"></span></div><div id="side-caption" class="muted small"></div></div>
-    <div class="sidebar-bottom"><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
+    <div class="sidebar-bottom"><button class="nav-item" id="plans-button"><i data-lucide="crown"></i><span class="nav-label-full">Free &amp; Pro plans</span><span class="nav-label-short">Plans</span></button><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
   </aside>
   <main>
-    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span></div><div class="topbar-right"><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
+    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live" id="phase-pill">INITIATE</span> <span class="micro-tag" id="shields-pill">🛡️ 1 SHIELD</span></div><div class="topbar-right"><button type="button" class="icon-button" id="sound-toggle" title="Toggle lock-in sound" aria-label="Toggle lock-in sound"><i data-lucide="volume-2"></i></button><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><button type="button" class="avatar" id="profile-button" title="Your Reset Pass" aria-label="Open your profile">YOU</button></div></header>
     <div class="page">
-      <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></section>
-      <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-photo" role="img" aria-label="Sunlight falling on fresh green leaves"><span class="photo-caption">GROW AT YOUR OWN PACE</span></div></section>
+      <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><div class="intro-actions"><button class="button secondary" id="blueprint-button"><i data-lucide="layers"></i>Blueprints</button><button class="button secondary" id="share-button"><i data-lucide="share-2"></i>Share card</button><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></div></section>
+      <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p class="banner-quote">"Give yourself 90 honest days — and watch your entire life shift."</p><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-emblem-panel" aria-label="Reset 90 brand emblem"><div class="banner-medallion"><img class="logo-light" src="assets/reset90-mark-sage.png" alt="Reset 90"><img class="logo-dark" src="assets/reset90-mark-night.png" alt="Reset 90"></div><span class="banner-emblem-caption">90 DAYS TO REWRITE YOUR ROUTINE</span></div></section>
       <section class="stat-grid" aria-label="Challenge overview">
         <div class="stat"><span class="stat-icon green"><i data-lucide="circle-check"></i></span><div><span class="stat-label">Habit completion</span><strong id="stat-completion">0<span>%</span></strong><span class="stat-detail">Across elapsed days</span></div></div>
         <div class="stat"><span class="stat-icon coral"><i data-lucide="flame"></i></span><div><span class="stat-label">Perfect-day streak</span><strong id="stat-streak">0<span>days</span></strong><span class="stat-detail" id="best-streak">Best: 0 days</span></div></div>
@@ -37,24 +52,282 @@
         <div class="stat"><span class="stat-icon yellow"><i data-lucide="flag"></i></span><div><span class="stat-label">Journey progress</span><strong id="stat-days">1<span>/ 90 days</span></strong><span class="stat-detail" id="end-date"></span></div></div>
       </section>
       <section id="today-view" class="view">
-        <div class="daily-layout"><section class="daily-main"><div class="section-heading"><div><div class="eyebrow" id="selected-date"></div><h2 id="selected-heading">Your daily rituals</h2></div><div class="day-nav"><button class="icon-button" id="previous-day" title="Previous day" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="today-button" id="go-today">Today</button><button class="icon-button" id="next-day" title="Next day" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div></div>
+        <div class="daily-layout"><section class="daily-main"><div class="daily-header">
+          <div class="daily-meta-row"><div class="eyebrow" id="selected-date"></div><div class="day-nav"><button class="icon-button" id="previous-day" title="Previous day" aria-label="Previous day"><i data-lucide="chevron-left"></i></button><button class="today-button" id="go-today">Today</button><button class="icon-button" id="next-day" title="Next day" aria-label="Next day"><i data-lucide="chevron-right"></i></button></div></div>
+          <div class="daily-title-row"><div class="today-ring" id="today-ring" role="img" aria-label="Today's completion ring: 0%"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="today-ring-track" cx="22" cy="22" r="18"></circle><circle class="today-ring-fill" id="today-ring-fill" cx="22" cy="22" r="18"></circle></svg><span id="today-ring-text">0%</span></div><h2 id="selected-heading">Your daily rituals</h2></div>
+        </div>
         <div class="week-strip" id="week-strip" aria-label="Choose a day"></div>
-        <div class="habit-toolbar"><div class="category-tabs" role="group" aria-label="Filter habits" id="category-tabs"></div><span class="habit-count" id="habit-count"></span></div>
+        <div class="habit-toolbar"><div class="category-tabs" role="group" aria-label="Filter habits" id="category-tabs"></div><div class="toolbar-right"><button type="button" class="category-tab" id="pending-filter" aria-pressed="false">Pending only</button><span class="habit-count" id="habit-count"></span></div></div>
         <div id="future-notice" class="notice" hidden>This day is still ahead. Your check-in opens on this date.</div>
         <div class="habit-list" id="habit-list"></div>
         <div class="legend"><span><span class="legend-dot done"></span>Done</span><span><span class="legend-dot missed"></span>Missed</span><span><span class="legend-dot blank"></span>Not logged</span><button id="clear-day" class="text-button">Clear this day</button></div>
         </section>
-        <aside class="daily-aside"><section class="summary-panel"><div class="section-heading"><h3>Daily balance</h3><i data-lucide="circle-dot"></i></div><div class="donut" id="daily-donut"><div><strong id="daily-percent">0%</strong><span>complete</span></div></div><h3 id="daily-message">A little intention goes a long way.</h3><div class="daily-totals"><div><strong id="daily-done">0</strong><span>Done</span></div><div><strong id="daily-missed">0</strong><span>Missed</span></div><div><strong id="daily-open">10</strong><span>Not logged</span></div></div></section>
-        <section class="reflection"><div class="section-heading"><h3>A moment to reflect</h3><i data-lucide="notebook-pen"></i></div><label for="daily-note">What's on your mind today?</label><textarea id="daily-note" maxlength="5000" placeholder="A small win, a hard moment, something to remember..."></textarea><div class="reflection-footer"><span id="note-status">Just for you.</span><i data-lucide="lock-keyhole"></i></div></section>
+        <aside class="daily-aside">
+        <section class="reflection"><div class="section-heading"><h3>A moment to reflect</h3><div class="reflection-tools"><button type="button" class="icon-button" id="voice-note-btn" title="Voice-to-text dictation" aria-label="Voice-to-text dictation" aria-pressed="false"><i data-lucide="mic"></i></button><button type="button" class="icon-button" id="replay-memories-btn" title="Replay 90-day memories" aria-label="Replay 90-day memories"><i data-lucide="sparkles"></i></button></div></div><label for="daily-note">What's on your mind today?</label><textarea id="daily-note" maxlength="5000" placeholder="Tap mic to dictate or write a small win, a hard moment..."></textarea><div class="moment-photo-bar"><button type="button" class="button secondary" id="moment-photo-btn"><i data-lucide="camera"></i>Add happy moment</button><span class="muted small" id="moment-photo-count">0/3 photos</span><input type="file" id="moment-photo-file" accept="image/png,image/jpeg,image/webp" hidden></div><div id="moment-photos-strip" class="moment-photos-strip" hidden></div><div class="reflection-footer"><span id="note-status">Saved on this device.</span><i data-lucide="lock-keyhole"></i></div></section>
         <div class="gentle-note"><i data-lucide="heart"></i><p>A missed habit is a moment,<br>not your whole story.</p></div></aside></div>
       </section>
-      <section id="journey-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Your 90 little steps</h2></div><div class="legend"><span><span class="legend-dot done"></span>100%</span><span><span class="legend-dot partial"></span>In progress</span><span><span class="legend-dot missed"></span>Missed only</span></div></div><div id="journey-grid" class="journey-grid"></div><div class="milestones" id="milestones"></div></section>
+      <section id="journey-view" class="view" hidden><div class="section-heading journey-head"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Your 90 little steps</h2></div><div class="journey-controls"><div class="widget-style-switch" role="group" aria-label="Journey view mode"><button type="button" class="category-tab active" data-journey-mode="calendar">Calendar</button><button type="button" class="category-tab" data-journey-mode="grid">Grid</button></div><div class="legend"><span><span class="legend-dot done"></span>100%</span><span><span class="legend-dot partial"></span>In progress</span><span><span class="legend-dot missed"></span>Missed</span></div></div></div><div id="journey-grid" class="journey-grid"></div><div class="milestones" id="milestones"></div></section>
       <section id="insights-view" class="view" hidden><div class="insight-layout"><section><div class="section-heading"><div><div class="eyebrow">CONSISTENCY OVER TIME</div><h2>Your weekly rhythm</h2></div></div><div id="weekly-chart" class="weekly-chart"></div><div class="chart-caption">Habit completion by challenge week · elapsed days only</div></section><section class="insight-summary"><h3>Your check-ins</h3><div id="checkin-summary"></div></section></div><div class="section-heading habit-breakdown-heading"><div><div class="eyebrow">HABIT BY HABIT</div><h2>Where you're growing</h2></div></div><div id="habit-breakdown" class="habit-breakdown"></div></section>
+      <section id="widget-view" class="view" hidden>
+        <section class="widget-showcase" aria-label="Android home screen widget studio">
+          <div class="widget-showcase-head">
+            <div>
+              <div class="eyebrow">ANDROID HOME SCREEN · 4 STYLES</div>
+              <h2>Widget Studio</h2>
+              <p class="muted small">Pick your favorite look — synced live with your daily check-ins. Long-press home screen → Widgets → Reset 90.</p>
+            </div>
+            <div class="widget-style-switch" role="group" aria-label="Widget style">
+              <button type="button" class="category-tab active" data-widget-style="obsidian">Matrix</button>
+              <button type="button" class="category-tab" data-widget-style="sage">Sage Ring</button>
+              <button type="button" class="category-tab" data-widget-style="midnight">Focus</button>
+              <button type="button" class="category-tab" data-widget-style="sunset">Sunset</button>
+            </div>
+          </div>
+          <div class="phone-stage" data-wallpaper="obsidian">
+            <div class="phone-statusbar"><span>09:41</span><span class="phone-status-icons">5G · 94%</span></div>
+            <div id="widget-stage-slot" class="widget-stage-slot"></div>
+            <div class="phone-dock" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="widget-gallery-label eyebrow">ALL 4 WIDGET OPTIONS (TAP TO PREVIEW)</div>
+          <div id="widget-gallery" class="widget-gallery"></div>
+        </section>
+      </section>
       <footer class="page-footer"><span>90 days. A thousand small beginnings.</span><span>Made for your own pace.<i data-lucide="sprout"></i></span></footer>
     </div>
   </main>
-  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Challenge settings</h2></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div><label for="start-date">Challenge start date</label><input type="date" id="start-date" required><p class="field-note">Changing the date keeps check-ins attached to their day number.</p><button class="button primary" type="submit"><i data-lucide="check"></i>Save start date</button></form><hr><div class="section-heading"><h3>Your habits</h3><span id="manage-count" class="muted small"></span></div><div id="manage-list"></div><button class="button secondary full" id="add-habit"><i data-lucide="plus"></i>Add a habit</button><hr><h3>Your data</h3><p class="field-note">Stored in this browser, not an account. Back up before clearing browser data or switching devices. Icons, photos and fonts need internet access.</p><div class="backup-actions"><button class="button secondary" id="export-data"><i data-lucide="download"></i>Export backup</button><button class="button secondary" id="import-data"><i data-lucide="upload"></i>Import backup</button></div><input type="file" id="import-file" accept="application/json,.json" hidden><button class="text-button danger" id="reset-data">Reset all challenge data</button></dialog>
+  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Challenge settings</h2></div><button type="button" class="icon-button" data-close="settings-dialog" aria-label="Close settings"><i data-lucide="x"></i></button></div><label for="start-date">Challenge start date</label><input type="date" id="start-date" required><p class="field-note">Changing the date keeps check-ins attached to their day number.</p><button class="button primary" type="submit"><i data-lucide="check"></i>Save start date</button></form><hr><div class="section-heading"><h3>Your habits</h3><span id="manage-count" class="muted small"></span></div><div id="manage-list"></div><button class="button secondary full" id="add-habit"><i data-lucide="plus"></i>Add a habit</button><hr><h3>Your data</h3><p class="field-note">Stored in this browser, not an account. Back up before clearing browser data or switching devices. Icons, photos and fonts need internet access.</p><div class="backup-actions"><button class="button secondary" id="export-data"><i data-lucide="download"></i>Export backup</button><button class="button secondary" id="import-data"><i data-lucide="upload"></i>Import backup</button></div><input type="file" id="import-file" accept="application/json,.json" hidden><div class="settings-footer-actions"><button type="button" class="text-button" id="replay-onboarding">Replay quick tour</button><button type="button" class="text-button" id="replay-splash">Replay intro animation</button><button class="text-button danger" id="reset-data">Reset all challenge data</button></div></dialog>
   <dialog id="habit-dialog"><form id="habit-form"><div class="dialog-heading"><h2 id="habit-dialog-title">A new small promise</h2><button type="button" class="icon-button" data-close="habit-dialog" aria-label="Close habit editor"><i data-lucide="x"></i></button></div><input type="hidden" id="habit-id"><label for="habit-name">Habit name</label><input id="habit-name" maxlength="70" placeholder="e.g. Stretch and unwind" required><label for="habit-target">Your daily goal</label><input id="habit-target" maxlength="100" placeholder="e.g. 15 minutes of stretching" required><label for="habit-category">Category</label><select id="habit-category"><option>Movement</option><option>Self-care</option><option>Nutrition</option><option>Mind</option><option>Other</option></select><div class="form-actions"><button type="button" class="button secondary" data-close="habit-dialog">Cancel</button><button class="button primary" type="submit"><i data-lucide="check"></i>Save habit</button></div></form></dialog>
+  <dialog id="blueprint-dialog">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">90-DAY PROTOCOLS</div><h2>Choose a blueprint</h2></div>
+      <button type="button" class="icon-button" data-close="blueprint-dialog" aria-label="Close blueprints"><i data-lucide="x"></i></button>
+    </div>
+    <p class="field-note">Switch from a general tracker to a focused 90-day sprint for exams, fitness, or discipline.</p>
+    <div id="blueprint-list" class="blueprint-list"></div>
+  </dialog>
+  <dialog id="share-dialog">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">RESET 90 · SHARE TO STORY</div><h2>Your 90-day progress card</h2></div>
+      <button type="button" class="icon-button" data-close="share-dialog" aria-label="Close share card"><i data-lucide="x"></i></button>
+    </div>
+    <div class="share-controls">
+      <div class="share-templates" role="group" aria-label="Card style">
+        <button type="button" class="category-tab active" data-share-template="obsidian">Obsidian Card</button>
+        <button type="button" class="category-tab" data-share-template="transparent">Transparent Sticker</button>
+        <button type="button" class="category-tab" data-share-template="milestone">Milestone Poster</button>
+      </div>
+      <div class="share-photo-row">
+        <button type="button" class="button secondary" id="share-bg-pick"><i data-lucide="image"></i>Add photo</button>
+        <button type="button" class="text-button" id="share-bg-clear" hidden>Remove photo</button>
+        <input type="file" id="share-bg-file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+    </div>
+    <div class="share-preview-wrap">
+      <canvas id="share-preview" aria-label="Reset 90 share card preview"></canvas>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="button secondary" id="share-download"><i data-lucide="download"></i>Download PNG</button>
+      <button type="button" class="button primary" id="share-native"><i data-lucide="share-2"></i>Share to Story</button>
+    </div>
+  </dialog>
+  <dialog id="day-complete-dialog">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">MILESTONE UNLOCKED</div><h2>Day complete!</h2></div>
+      <button type="button" class="icon-button" data-close="day-complete-dialog" aria-label="Close day complete popup"><i data-lucide="x"></i></button>
+    </div>
+    <div class="day-complete-hero">
+      <span class="eyebrow" id="day-complete-eyebrow">DAY 1 / 90 COMPLETE</span>
+      <h3>All promises kept today.</h3>
+      <p id="day-complete-copy">You finished 100% of your habits today. Share your progress card on Instagram Stories or WhatsApp to stay accountable.</p>
+      <div class="day-complete-streak"><i data-lucide="flame"></i><span id="day-complete-streak-text">1 day streak</span></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="button secondary" data-close="day-complete-dialog">Keep going</button>
+      <button type="button" class="button primary" id="day-complete-share"><i data-lucide="share-2"></i>Share on Social Media</button>
+    </div>
+  </dialog>
+  <div id="tour-layer" class="tour-layer" hidden aria-live="polite">
+    <div id="tour-spotlight" class="tour-spotlight"></div>
+    <div id="tour-popover" class="tour-popover" role="dialog" aria-labelledby="tour-title">
+      <div class="tour-head">
+        <span class="eyebrow" id="tour-step-label">STEP 1 OF 7</span>
+        <button type="button" class="icon-button" id="tour-skip-x" aria-label="Skip tour"><i data-lucide="x"></i></button>
+      </div>
+      <h3 id="tour-title"></h3>
+      <p id="tour-desc"></p>
+      <div class="tour-actions">
+        <button type="button" class="text-button" id="tour-skip">Skip tour</button>
+        <div class="onboarding-nav">
+          <button type="button" class="button secondary" id="tour-prev" hidden>Back</button>
+          <button type="button" class="button primary" id="tour-next">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog id="profile-dialog" class="profile-sheet" aria-labelledby="profile-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="dialog-heading">
+      <div><div class="eyebrow">YOUR RESET PASS</div><h2 id="profile-title">Profile &amp; Hub</h2></div>
+      <button type="button" class="icon-button" data-close="profile-dialog" aria-label="Close profile"><i data-lucide="x"></i></button>
+    </div>
+
+    <section class="profile-identity">
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-lg" id="profile-avatar-preview">YOU</div>
+        <div class="profile-identity-meta">
+          <strong id="profile-display-name">Your Space</strong>
+          <button type="button" class="micro-tag is-live" id="profile-plan-badge">STARTER</button>
+        </div>
+      </div>
+      <div class="avatar-color-picker" role="group" aria-label="Avatar color">
+        <button type="button" class="swatch-btn" data-avatar-color="sage" aria-label="Sage green"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="coral" aria-label="Warm coral"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="obsidian" aria-label="Obsidian dark"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="slate" aria-label="Cool slate"></button>
+        <button type="button" class="swatch-btn" data-avatar-color="amber" aria-label="Soft amber"></button>
+      </div>
+      <label for="profile-name-input">Name or handle</label>
+      <input type="text" id="profile-name-input" maxlength="40" placeholder="Your name or @handle">
+      <label for="profile-why-input">My 90-day why</label>
+      <input type="text" id="profile-why-input" maxlength="120" placeholder="e.g. Calmer mornings &amp; stronger focus.">
+      <label class="profile-toggle-row" for="profile-show-on-card"><span>Show my name on Share Cards</span><span class="ui-switch"><input type="checkbox" id="profile-show-on-card"><span class="ui-switch-track"></span></span></label>
+    </section>
+
+    <section class="profile-stats-strip" aria-label="Your progress snapshot">
+      <div class="pstat"><span class="pstat-lbl">Total XP</span><strong id="profile-xp">0 XP</strong></div>
+      <div class="pstat"><span class="pstat-lbl">Blueprint</span><strong id="profile-blueprint-name">Personal</strong></div>
+      <div class="pstat"><span class="pstat-lbl">Shields</span><strong id="profile-shields">🛡️ 1</strong></div>
+    </section>
+
+    <div class="profile-section-lbl eyebrow">SHORTCUTS</div>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-row" id="profile-memories-btn">
+        <span class="pm-left"><i data-lucide="sparkles"></i><span>My memories &amp; photos</span></span>
+        <span class="pm-right" id="profile-memories-meta">0 notes</span>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-share-btn">
+        <span class="pm-left"><i data-lucide="share-2"></i><span>Share my progress card</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="profile-section-lbl eyebrow">BACKUP &amp; PREFERENCES</div>
+    <div class="profile-backup-card">
+      <div class="profile-backup-head">
+        <span>Device backup</span>
+        <span class="micro-tag" id="profile-backup-status">Never backed up</span>
+      </div>
+      <div class="backup-actions">
+        <button type="button" class="button secondary" id="profile-export-btn"><i data-lucide="download"></i>Export</button>
+        <button type="button" class="button secondary" id="profile-import-btn"><i data-lucide="upload"></i>Import</button>
+      </div>
+    </div>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-row" id="profile-sound-toggle">
+        <span class="pm-left"><i data-lucide="volume-2"></i><span>Sound &amp; haptics</span></span>
+        <span class="pm-right" id="profile-sound-meta">On</span>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-theme-toggle">
+        <span class="pm-left"><i data-lucide="moon"></i><span>Appearance</span></span>
+        <span class="pm-right" id="profile-theme-meta">Light</span>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-settings-btn">
+        <span class="pm-left"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+    </div>
+
+    <div class="profile-section-lbl eyebrow">HELP &amp; ABOUT</div>
+    <div class="profile-menu">
+      <button type="button" class="profile-menu-row" id="profile-tour-btn">
+        <span class="pm-left"><i data-lucide="compass"></i><span>Replay quick tour</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <button type="button" class="profile-menu-row" id="profile-splash-btn">
+        <span class="pm-left"><i data-lucide="play-circle"></i><span>Replay intro animation</span></span>
+        <i data-lucide="chevron-right"></i>
+      </button>
+      <a class="profile-menu-row" id="profile-feedback-link" href="mailto:support.reset90@gmail.com?subject=Reset%2090%20Feedback">
+        <span class="pm-left"><i data-lucide="mail"></i><span>Send feedback / report bug</span></span>
+        <i data-lucide="arrow-up-right"></i>
+      </a>
+    </div>
+
+    <p class="profile-footer-note">100% private on this device · Reset 90 v1.0.0</p>
+  </dialog>
+  <dialog id="plans-dialog" aria-labelledby="plans-title">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">RESET 90 MEMBERSHIP</div><h2 id="plans-title">Starter vs. Reset 90 Pro</h2></div>
+      <button type="button" class="icon-button" data-close="plans-dialog" aria-label="Close plans"><i data-lucide="x"></i></button>
+    </div>
+    <div class="plans-toolbar">
+      <div class="widget-style-switch" role="group" aria-label="Preview plan mode">
+        <button type="button" class="category-tab" data-plan-select="starter">Starter</button>
+        <button type="button" class="category-tab active" data-plan-select="pro">Reset 90 Pro</button>
+      </div>
+      <div class="widget-style-switch" role="group" aria-label="Currency">
+        <button type="button" class="category-tab active" data-plan-currency="INR">INR ₹</button>
+        <button type="button" class="category-tab" data-plan-currency="USD">USD $</button>
+      </div>
+      <span class="micro-tag is-live" id="plan-status-badge">PREVIEW · PRO</span>
+    </div>
+    <div class="plans-grid">
+      <article class="plan-card" id="plan-card-starter" data-plan-card="starter" role="button" tabindex="0" aria-pressed="false">
+        <div class="plan-card-head">
+          <span class="micro-tag">STARTER</span>
+          <strong class="plan-price">Free</strong>
+          <p class="muted small">Build your first daily habit loop.</p>
+        </div>
+        <ul class="plan-features">
+          <li>✓ Personal Reset blueprint</li>
+          <li>✓ Up to 3–5 core daily habits</li>
+          <li>✓ Today's Ring &amp; daily check-ins</li>
+          <li>✓ 7-day history &amp; 1 Starter Shield</li>
+          <li>✓ Obsidian Story share card</li>
+          <li>✓ Private local storage &amp; JSON backup</li>
+        </ul>
+        <button type="button" class="button secondary full" id="starter-select-btn">Switch to Starter preview</button>
+      </article>
+      <article class="plan-card is-pro is-selected" id="plan-card-pro" data-plan-card="pro" role="button" tabindex="0" aria-pressed="true">
+        <div class="plan-card-head">
+          <span class="micro-tag is-pro-tag">RESET 90 PRO</span>
+          <div class="widget-style-switch billing-cycle-switch" role="group" aria-label="Billing cycle">
+            <button type="button" class="category-tab active" data-billing-cycle="90d">90 Days</button>
+            <button type="button" class="category-tab" data-billing-cycle="annual">Annual</button>
+            <button type="button" class="category-tab" data-billing-cycle="monthly">Monthly</button>
+          </div>
+          <strong class="plan-price" id="pro-price-main">₹399 <small>/ 90 days</small></strong>
+          <p class="muted small" id="pro-price-alt">Matches one full 90-day reset · Save 33%</p>
+        </div>
+        <ul class="plan-features">
+          <li>✦ All 7 global blueprints (Exam, Fitness, Career...)</li>
+          <li>✦ Unlimited habits &amp; full 90-day analytics</li>
+          <li>✦ Voice-to-text &amp; Happy Moment photos</li>
+          <li>✦ 90-Day Memory Replay timeline</li>
+          <li>✦ All 3 Story templates + photo overlays</li>
+          <li>✦ Streak Shields &amp; Mini / Rescue mode</li>
+          <li>✦ All 4 Home Screen Widget styles</li>
+        </ul>
+        <button type="button" class="button primary full" id="pro-plan-cta">Active: Reset 90 Pro Preview</button>
+      </article>
+    </div>
+    <p class="field-note">Note: Toggle between Starter and Pro to preview plan states locally. Live payments will connect securely via Google Play Billing on launch.</p>
+  </dialog>
+  <dialog id="memories-dialog" aria-labelledby="memories-title">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">90-DAY MEMORY REPLAY</div><h2 id="memories-title">Your moments &amp; glimpses</h2></div>
+      <button type="button" class="icon-button" data-close="memories-dialog" aria-label="Close memory replay"><i data-lucide="x"></i></button>
+    </div>
+    <p class="field-note">Every reflection note and happy-moment photo across your 90 days, stored privately on this device.</p>
+    <div id="memories-timeline" class="memories-timeline"></div>
+  </dialog>
+  <div id="effort-pill" class="effort-pill" hidden role="status">
+    <span id="effort-label">Locked! How was it?</span>
+    <div class="effort-actions">
+      <button type="button" class="effort-btn" data-effort="easy">🔥 Easy</button>
+      <button type="button" class="effort-btn" data-effort="tough">😮‍💨 Tough</button>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

@@ -5,7 +5,7 @@
   "description": "A personal 90-day reset challenge with local habit tracking and analytics",
   "scripts": {
     "test": "node --test core.test.cjs",
-    "check": "node --check core.js && node --check app.js"
+    "check": "node --check core.js && node --check share-card.js && node --check moments.js && node --check app.js"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.3",
