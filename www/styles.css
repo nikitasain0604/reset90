@@ -21,3 +21,13 @@
 .share-preview-wrap{display:flex;justify-content:center;background:#0a0a0d;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:14px 14px;border-radius:10px;padding:14px;margin-bottom:14px}
 #share-preview{width:100%;max-width:250px;aspect-ratio:9/16;border-radius:10px;display:block;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 @media(max-width:740px){.intro-actions{width:100%;justify-content:flex-start}.intro>.intro-actions .button{font-size:11px;padding:8px 11px;min-height:34px}}
+
+/* Branded Reset 90 banner & Day Complete celebration dialog */
+.banner-photo{background-color:#0d0d11;background-image:url('assets/reset90-banner.jpg');background-size:78% auto;background-repeat:no-repeat;background-position:center 46%;min-height:175px}
+.banner-photo .photo-caption{background:rgba(13,13,17,.72);color:#f5f5f7;border:1px solid rgba(255,255,255,.14)}
+.day-complete-hero{display:grid;gap:10px;padding:18px;border-radius:10px;background:#0d0d11;color:#f5f5f7;text-align:center;margin:10px 0 16px}
+.day-complete-hero .eyebrow{color:#ff3b30}
+.day-complete-hero h3{font-family:'DM Serif Display',Georgia,serif;font-size:28px;font-weight:400;color:#f5f5f7}
+.day-complete-hero p{font-size:13px;color:rgba(245,245,247,.78);line-height:1.5}
+.day-complete-streak{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:4px auto 0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;font-weight:600;color:#f5f5f7}
+@media(max-width:740px){.banner-photo{background-size:88% auto;min-height:150px}}

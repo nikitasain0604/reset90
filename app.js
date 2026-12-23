@@ -165,10 +165,13 @@
     if (button.dataset.day) { selectedDay = Number(button.dataset.day); if (view !== 'today') { location.hash = 'today'; setView('today'); } else render(); }
     if (button.dataset.categoryFilter) { category = button.dataset.categoryFilter; renderDaily(); icons(); }
     if (button.dataset.habit && canLog()) {
+      const wasComplete = C.dayStats(state, selectedDay).percent === 100;
       const entries = state.entries[selectedDay] ||= {};
       if (entries[button.dataset.habit] === button.dataset.status) delete entries[button.dataset.habit];
       else entries[button.dataset.habit] = button.dataset.status;
       save(); render();
+      const nowComplete = C.dayStats(state, selectedDay).percent === 100;
+      if (!wasComplete && nowComplete) openDayComplete();
       const replacement = document.querySelector(`[data-habit="${button.dataset.habit}"][data-status="${button.dataset.status}"]`);
       replacement?.focus({ preventScroll: true });
     }
@@ -240,6 +243,18 @@
     if (!confirm('Permanently remove every check-in, reflection and custom habit? Export a backup first.')) return;
     state = C.initialState(); storageAvailable = true; selectedDay = 1; category = 'All'; save(); renderManage(); render(); $('#start-date').value = state.start; toast('A fresh chapter starts today.');
   });
+  function openDayComplete() {
+    const dialog = $('#day-complete-dialog');
+    if (!dialog) return;
+    const overall = C.analytics(state);
+    $('#day-complete-eyebrow').textContent = `DAY ${selectedDay} / 90 COMPLETE`;
+    $('#day-complete-copy').textContent = selectedDay === 90
+      ? 'You completed all 90 days of Reset 90! Share your Day 90 graduation card on social media.'
+      : `You finished 100% of your habits for Day ${selectedDay}. Share your progress card on Instagram Stories or WhatsApp!`;
+    $('#day-complete-streak-text').textContent = `${overall.streak} ${overall.streak === 1 ? 'day' : 'days'} streak`;
+    dialog.showModal();
+    icons();
+  }
   function openBlueprints() {
     const list = $('#blueprint-list');
     if (!list || !C.BLUEPRINTS) return;
@@ -295,6 +310,10 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   $('#blueprint-button')?.addEventListener('click', openBlueprints);
   $('#share-button')?.addEventListener('click', openShareCard);
+  $('#day-complete-share')?.addEventListener('click', () => {
+    $('#day-complete-dialog')?.close();
+    openShareCard();
+  });
   $('#blueprint-list')?.addEventListener('click', event => {
     const btn = event.target.closest('[data-apply-blueprint]');
     if (!btn) return;

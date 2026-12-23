@@ -30,7 +30,7 @@
     <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span></div><div class="topbar-right"><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
     <div class="page">
       <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><div class="intro-actions"><button class="button secondary" id="blueprint-button"><i data-lucide="layers"></i>Blueprints</button><button class="button secondary" id="share-button"><i data-lucide="share-2"></i>Share card</button><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></div></section>
-      <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-photo" role="img" aria-label="Sunlight falling on fresh green leaves"><span class="photo-caption">GROW AT YOUR OWN PACE</span></div></section>
+      <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-photo" role="img" aria-label="Reset 90 brand mark"><span class="photo-caption">RESET 90 · YOUR PACE</span></div></section>
       <section class="stat-grid" aria-label="Challenge overview">
         <div class="stat"><span class="stat-icon green"><i data-lucide="circle-check"></i></span><div><span class="stat-label">Habit completion</span><strong id="stat-completion">0<span>%</span></strong><span class="stat-detail">Across elapsed days</span></div></div>
         <div class="stat"><span class="stat-icon coral"><i data-lucide="flame"></i></span><div><span class="stat-label">Perfect-day streak</span><strong id="stat-streak">0<span>days</span></strong><span class="stat-detail" id="best-streak">Best: 0 days</span></div></div>
@@ -87,6 +87,22 @@
     <div class="form-actions">
       <button type="button" class="button secondary" id="share-download"><i data-lucide="download"></i>Download PNG</button>
       <button type="button" class="button primary" id="share-native"><i data-lucide="share-2"></i>Share to Story</button>
+    </div>
+  </dialog>
+  <dialog id="day-complete-dialog">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">MILESTONE UNLOCKED</div><h2>Day complete!</h2></div>
+      <button type="button" class="icon-button" data-close="day-complete-dialog" aria-label="Close day complete popup"><i data-lucide="x"></i></button>
+    </div>
+    <div class="day-complete-hero">
+      <span class="eyebrow" id="day-complete-eyebrow">DAY 1 / 90 COMPLETE</span>
+      <h3>All promises kept today.</h3>
+      <p id="day-complete-copy">You finished 100% of your habits today. Share your progress card on Instagram Stories or WhatsApp to stay accountable.</p>
+      <div class="day-complete-streak"><i data-lucide="flame"></i><span id="day-complete-streak-text">1 day streak</span></div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="button secondary" data-close="day-complete-dialog">Keep going</button>
+      <button type="button" class="button primary" id="day-complete-share"><i data-lucide="share-2"></i>Share on Social Media</button>
     </div>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
