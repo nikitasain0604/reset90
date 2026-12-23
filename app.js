@@ -46,26 +46,47 @@
   let effortTimer;
   let toastTimer;
   let audioCtx;
+  function ensureAudioReady() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    return audioCtx;
+  }
+  const unlockAudioOnce = () => {
+    try {
+      const ctx = ensureAudioReady();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    } catch {}
+  };
+  document.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
+  document.addEventListener('keydown', unlockAudioOnce, { once: true, passive: true });
+  function scheduleLockTone(ctx, type) {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type === 'missed' ? 'triangle' : 'sine';
+    osc.frequency.setValueAtTime(type === 'done' ? 580 : type === 'rescue' ? 480 : 280, now);
+    if (type === 'done') osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
   function playLockSound(type = 'done') {
     if (!soundEnabled) return;
     try {
       if (navigator.vibrate) navigator.vibrate(type === 'done' ? 18 : 10);
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type === 'missed' ? 'triangle' : 'sine';
-      osc.frequency.setValueAtTime(type === 'done' ? 580 : type === 'rescue' ? 480 : 280, now);
-      if (type === 'done') osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.15);
+      const ctx = ensureAudioReady();
+      if (!ctx) return;
+      if (ctx.state === 'running') {
+        scheduleLockTone(ctx, type);
+      } else {
+        ctx.resume().then(() => {
+          if (ctx.state === 'running') scheduleLockTone(ctx, type);
+        }).catch(() => {});
+      }
     } catch {}
   }
   function showEffortPill(habitName) {
