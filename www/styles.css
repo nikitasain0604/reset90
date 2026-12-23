@@ -405,14 +405,9 @@ html,body{max-width:100%;overflow-x:hidden}
     max-width:100%;
     text-align:center;
   }
-  #plans-button span{font-size:0}
-  #plans-button span::after{content:"Plans";font-size:9px;line-height:1.15}
-  [data-view="journey"] span{font-size:0}
-  [data-view="journey"] span::after{content:"90 days";font-size:9px;line-height:1.15}
-  [data-view="insights"] span{font-size:0}
-  [data-view="insights"] span::after{content:"Insights";font-size:9px;line-height:1.15}
-  [data-view="widget"] span{font-size:0}
-  [data-view="widget"] span::after{content:"Widget";font-size:9px;line-height:1.15}
+  #plans-button span,#plans-button span::after,[data-view="journey"] span,[data-view="journey"] span::after,[data-view="insights"] span,[data-view="insights"] span::after,[data-view="widget"] span,[data-view="widget"] span::after{font-size:9.5px}
+  .sidebar .nav-item .nav-label-full{display:none!important}
+  .sidebar .nav-item .nav-label-short{display:block!important}
 
   /* Calm Single-Row Topbar (no 3-row wrapping, no squished oval YOU) */
   .topbar{height:56px;padding:0 18px;gap:10px;align-items:center}
@@ -674,4 +669,11 @@ html,body{max-width:100%;overflow-x:hidden}
   .cal-day small{font-size:6.5px}
   .journey-controls{width:100%;justify-content:space-between;gap:8px}
   .journey-head .legend{gap:8px;font-size:8.5px}
+}
+
+/* Clean desktop/mobile nav label swap (prevents duplicate text) */
+.nav-label-short{display:none}
+@media(max-width:740px){
+  .sidebar .nav-item .nav-label-full{display:none!important}
+  .sidebar .nav-item .nav-label-short{display:block!important}
 }
