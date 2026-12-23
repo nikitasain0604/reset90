@@ -35,18 +35,34 @@
     ctx.closePath();
   }
 
-  function drawWatermark(ctx, centerX, baseY, opacity = 0.96) {
+  function drawWatermark(ctx, centerX, baseY, opacity = 0.98) {
     if (!brandLogoImg) return;
     ctx.save();
     ctx.globalAlpha = opacity;
-    const targetH = 124;
+
+    const targetH = 104;
     const aspect = brandLogoImg.width && brandLogoImg.height ? brandLogoImg.width / brandLogoImg.height : 1.05;
     const targetW = Math.round(targetH * aspect);
-    const drawX = Math.round(centerX - targetW / 2);
-    const drawY = Math.round(baseY - targetH / 2);
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 20;
-    ctx.drawImage(brandLogoImg, drawX, drawY, targetW, targetH);
+    const gap = 22;
+    const titleText = 'RESET 90';
+
+    ctx.font = '700 58px "DM Sans", system-ui, -apple-system, sans-serif';
+    const textW = ctx.measureText(titleText).width;
+    const totalW = targetW + gap + textW;
+    const startX = Math.round(centerX - totalW / 2);
+
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+    ctx.shadowBlur = 22;
+
+    // Exact Reset 90 PNG logo
+    ctx.drawImage(brandLogoImg, startX, Math.round(baseY - targetH / 2), targetW, targetH);
+
+    // Bold RESET 90 wordmark right beside the logo (no .co.in URL)
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#F5F5F7';
+    ctx.fillText(titleText, startX + targetW + gap, baseY + 3);
+
     ctx.restore();
   }
 
@@ -182,19 +198,12 @@
       ctx.arc(barX + fillW, barY + barH / 2, 10, 0, Math.PI * 2);
       ctx.fill();
 
-      const summaryLine = doneHabits.length
-        ? doneHabits.map(name => `✓ ${name.slice(0, 18)}`).join('   ')
-        : `${todayStats.done}/${state.habits.length} habits completed today`;
-      ctx.fillStyle = 'rgba(245, 245, 247, 0.9)';
-      ctx.font = '500 28px "DM Sans", system-ui, sans-serif';
-      ctx.fillText(summaryLine, WIDTH / 2, 1480);
-
       if (cleanName) {
-        ctx.fillStyle = 'rgba(245, 245, 247, 0.72)';
-        ctx.font = '600 24px "DM Sans", system-ui, sans-serif';
-        ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, 1655);
+        ctx.fillStyle = 'rgba(245, 245, 247, 0.85)';
+        ctx.font = '600 30px "DM Sans", system-ui, sans-serif';
+        ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, 1625);
       }
-      drawWatermark(ctx, WIDTH / 2, 1730, 0.92);
+      drawWatermark(ctx, WIDTH / 2, 1730, 0.98);
       return;
     }
 
@@ -249,11 +258,11 @@
       });
 
       if (cleanName) {
-        ctx.fillStyle = 'rgba(245, 245, 247, 0.68)';
-        ctx.font = '600 24px "DM Sans", system-ui, sans-serif';
-        ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, 1660);
+        ctx.fillStyle = 'rgba(245, 245, 247, 0.82)';
+        ctx.font = '600 28px "DM Sans", system-ui, sans-serif';
+        ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, 1630);
       }
-      drawWatermark(ctx, WIDTH / 2, 1735, 0.9);
+      drawWatermark(ctx, WIDTH / 2, 1735, 0.98);
       return;
     }
 
@@ -293,30 +302,17 @@
     // Exact 10x9 = 90 dot matrix centered inside card
     drawDotMatrix(ctx, state, dayNum, 225, cardY + 335, 10, 70, 17);
 
-    // Habit pills (up to 3)
-    const pillStartY = cardY + 1015;
-    if (doneHabits.length) {
-      doneHabits.forEach((name, idx) => {
-        const py = pillStartY + idx * 68;
-        drawRoundedRect(ctx, WIDTH / 2 - 280, py, 560, 52, 26);
-        ctx.fillStyle = 'rgba(245, 245, 247, 0.08)';
-        ctx.fill();
-        ctx.fillStyle = '#F5F5F7';
-        ctx.font = '500 24px "DM Sans", system-ui, sans-serif';
-        ctx.fillText(`✓  ${name.slice(0, 34)}`, WIDTH / 2, py + 34);
-      });
-    } else {
-      ctx.fillStyle = 'rgba(245, 245, 247, 0.72)';
-      ctx.font = '500 28px "DM Sans", system-ui, sans-serif';
-      ctx.fillText(`${todayStats.done} of ${state.habits.length} daily promises kept`, WIDTH / 2, pillStartY + 80);
-    }
+    // Clean 90-day progress summary (no truncated habit names)
+    ctx.fillStyle = 'rgba(245, 245, 247, 0.78)';
+    ctx.font = '500 30px "DM Sans", system-ui, sans-serif';
+    ctx.fillText(`${todayStats.done} / ${state.habits.length} promises kept today`, WIDTH / 2, cardY + 1090);
 
     if (cleanName) {
-      ctx.fillStyle = 'rgba(245, 245, 247, 0.68)';
-      ctx.font = '600 22px "DM Sans", system-ui, sans-serif';
-      ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, cardY + cardH - 148);
+      ctx.fillStyle = 'rgba(245, 245, 247, 0.82)';
+      ctx.font = '600 28px "DM Sans", system-ui, sans-serif';
+      ctx.fillText(cleanName.toUpperCase(), WIDTH / 2, cardY + cardH - 188);
     }
-    drawWatermark(ctx, WIDTH / 2, cardY + cardH - 85, 0.85);
+    drawWatermark(ctx, WIDTH / 2, cardY + cardH - 96, 0.98);
   }
 
   function validatePhotoFile(file) {
