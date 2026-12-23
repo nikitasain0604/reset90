@@ -87,3 +87,11 @@ test('moment image validation rejects oversized or invalid MIME types', () => {
   assert.equal(moments.validateMomentImage({ type: 'image/svg+xml', size: 2048 }).ok, false);
   assert.equal(moments.validateMomentImage({ type: 'image/png', size: 12 * 1024 * 1024 }).ok, false);
 });
+
+test('validState rejects prototype-pollution habit IDs', () => {
+  const state = core.initialState();
+  state.habits[0].id = '__proto__';
+  assert.equal(core.validState(state), false);
+  state.habits[0].id = 'constructor';
+  assert.equal(core.validState(state), false);
+});

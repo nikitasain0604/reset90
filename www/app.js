@@ -221,12 +221,14 @@
     $('#clear-day').disabled = !writable || (!stats.done && !stats.missed);
     renderMomentPhotos(selectedDay, writable);
   }
+  const safeMomentDataUrl = src => (typeof src === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) ? src : '');
   async function renderMomentPhotos(day, writable = canLog(day)) {
     const strip = $('#moment-photos-strip');
     const countEl = $('#moment-photo-count');
     const btn = $('#moment-photo-btn');
     if (!strip || !window.ResetMoments) return;
-    const photos = await window.ResetMoments.getDayPhotos(day);
+    const rawPhotos = await window.ResetMoments.getDayPhotos(day);
+    const photos = rawPhotos.map(safeMomentDataUrl).filter(Boolean);
     if (selectedDay !== day) return;
     countEl.textContent = `${photos.length}/${window.ResetMoments.MAX_PHOTOS_PER_DAY} photos`;
     btn.disabled = !writable || photos.length >= window.ResetMoments.MAX_PHOTOS_PER_DAY;
@@ -241,7 +243,7 @@
     const cards = [];
     for (let day = 1; day <= 90; day++) {
       const note = (state.notes[day] || '').trim();
-      const photos = allPhotos[String(day)] || [];
+      const photos = (allPhotos[String(day)] || []).map(safeMomentDataUrl).filter(Boolean);
       if (!note && !photos.length) continue;
       const dateStr = dateLabel(C.dateFor(state.start, day - 1), { month: 'short', day: 'numeric', year: 'numeric' });
       const photosHtml = photos.length
@@ -768,8 +770,8 @@
     {
       view: 'today',
       selector: '#share-button',
-      title: '6. Share your 9:16 Story card',
-      desc: 'Generate an Obsidian Card, Transparent Sticker, or Milestone Poster with your Reset 90 watermark anytime.'
+      title: '6. Flex your streak on Insta & Snap',
+      desc: 'Drop your daily wins straight on Instagram Stories, Snapchat, or WhatsApp with clean Reset 90 frames & your own photo.'
     },
     {
       view: 'today',

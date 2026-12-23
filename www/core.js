@@ -73,9 +73,10 @@
     if (!state || state.version !== 1 || typeof state.start !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(state.start)) return false;
     if (!Number.isFinite(Date.parse(`${state.start}T12:00:00`)) || localDate(dateFor(state.start, 0)) !== state.start) return false;
     if (!Array.isArray(state.habits) || !state.habits.length || state.habits.length > 30) return false;
+    const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
     const ids = new Set();
     for (const habit of state.habits) {
-      if (!habit || typeof habit.id !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(habit.id) || ids.has(habit.id)) return false;
+      if (!habit || typeof habit.id !== 'string' || RESERVED_KEYS.has(habit.id) || !/^[a-zA-Z0-9_-]{1,80}$/.test(habit.id) || ids.has(habit.id)) return false;
       ids.add(habit.id);
       if (!['name', 'target', 'category', 'icon'].every(key => typeof habit[key] === 'string' && habit[key].length <= 150)) return false;
       if (!habit.name.trim()) return false;

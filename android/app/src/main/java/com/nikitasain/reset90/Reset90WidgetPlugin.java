@@ -17,11 +17,12 @@ public class Reset90WidgetPlugin extends Plugin {
 
     @PluginMethod
     public void updateWidget(PluginCall call) {
-        int day = call.getInt("day", 1);
-        int done = call.getInt("done", 0);
-        int total = call.getInt("total", 10);
-        int streak = call.getInt("streak", 0);
-        String blueprint = call.getString("blueprint", "");
+        int day = Math.max(1, Math.min(90, call.getInt("day", 1)));
+        int total = Math.max(1, Math.min(30, call.getInt("total", 10)));
+        int done = Math.max(0, Math.min(total, call.getInt("done", 0)));
+        int streak = Math.max(0, Math.min(90, call.getInt("streak", 0)));
+        String rawBlueprint = call.getString("blueprint", "");
+        String blueprint = rawBlueprint != null ? rawBlueprint.substring(0, Math.min(32, rawBlueprint.length())) : "";
 
         Context context = getContext();
         SharedPreferences prefs = context.getSharedPreferences(
