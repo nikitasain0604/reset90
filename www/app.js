@@ -157,8 +157,51 @@
     $('#daily-message').textContent = stats.percent === 100 ? 'Every promise kept. Take this moment in.' : stats.done ? 'Little by little, you are showing up.' : stats.missed ? 'There is still room for a small win.' : 'A little intention goes a long way.';
     $('#daily-note').value = state.notes[selectedDay] || '';
     $('#daily-note').disabled = !writable;
-    $('#note-status').textContent = state.notes[selectedDay] ? 'Your reflection, kept here.' : 'Just for you.';
+    $('#note-status').textContent = state.notes[selectedDay] ? 'Saved on this device.' : 'Just for you · Stored locally.';
     $('#clear-day').disabled = !writable || (!stats.done && !stats.missed);
+    renderMomentPhotos(selectedDay, writable);
+  }
+  async function renderMomentPhotos(day, writable = canLog(day)) {
+    const strip = $('#moment-photos-strip');
+    const countEl = $('#moment-photo-count');
+    const btn = $('#moment-photo-btn');
+    if (!strip || !window.ResetMoments) return;
+    const photos = await window.ResetMoments.getDayPhotos(day);
+    if (selectedDay !== day) return;
+    countEl.textContent = `${photos.length}/${window.ResetMoments.MAX_PHOTOS_PER_DAY} photos`;
+    btn.disabled = !writable || photos.length >= window.ResetMoments.MAX_PHOTOS_PER_DAY;
+    strip.hidden = photos.length === 0;
+    strip.innerHTML = photos.map((src, idx) => `<div class="moment-thumb"><img src="${src}" alt="Happy moment ${idx + 1} for Day ${day}"><button type="button" class="moment-thumb-del" data-del-moment-photo="${idx}" aria-label="Remove photo ${idx + 1}" ${writable ? '' : 'disabled'}>×</button></div>`).join('');
+  }
+  async function openMemoriesReplay() {
+    const container = $('#memories-timeline');
+    const dialog = $('#memories-dialog');
+    if (!container || !dialog) return;
+    const allPhotos = window.ResetMoments ? await window.ResetMoments.getAllPhotos() : {};
+    const cards = [];
+    for (let day = 1; day <= 90; day++) {
+      const note = (state.notes[day] || '').trim();
+      const photos = allPhotos[String(day)] || [];
+      if (!note && !photos.length) continue;
+      const dateStr = dateLabel(C.dateFor(state.start, day - 1), { month: 'short', day: 'numeric', year: 'numeric' });
+      const photosHtml = photos.length
+        ? `<div class="memory-photos">${photos.map((src, idx) => `<img src="${src}" alt="Day ${day} moment ${idx + 1}">`).join('')}</div>`
+        : '';
+      const noteHtml = note ? `<div class="memory-note">${escape(note)}</div>` : '';
+      cards.push(`<article class="memory-card">
+        <div class="memory-head">
+          <div><span class="micro-tag">DAY ${String(day).padStart(2, '0')} / 90</span> <span class="muted small">${escape(dateStr)}</span></div>
+          <button type="button" class="button secondary" data-jump-memory-day="${day}">Open day</button>
+        </div>
+        ${noteHtml}
+        ${photosHtml}
+      </article>`);
+    }
+    container.innerHTML = cards.length
+      ? cards.join('')
+      : '<div class="notice">No reflection notes or happy-moment photos yet. Add one today and replay your 90-day journey here!</div>';
+    dialog.showModal();
+    icons();
   }
   function renderJourney() {
     $('#journey-grid').innerHTML = Array.from({ length: 90 }, (_, index) => {
@@ -405,9 +448,99 @@
     } catch { toast('This file is not a valid Reset 90 backup. Nothing was changed.'); }
     finally { event.target.value = ''; }
   });
-  $('#reset-data').addEventListener('click', () => {
+  $('#reset-data').addEventListener('click', async () => {
     if (!confirm('Permanently remove every check-in, reflection and custom habit? Export a backup first.')) return;
+    if (window.ResetMoments) await window.ResetMoments.clearAllPhotos();
     state = C.initialState(); storageAvailable = true; selectedDay = 1; category = 'All'; save(); renderManage(); render(); $('#start-date').value = state.start; toast('A fresh chapter starts today.');
+  });
+  $('#moment-photo-btn')?.addEventListener('click', () => $('#moment-photo-file').click());
+  $('#moment-photo-file')?.addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file || !window.ResetMoments || !canLog()) return;
+    try {
+      const existing = await window.ResetMoments.getDayPhotos(selectedDay);
+      if (existing.length >= window.ResetMoments.MAX_PHOTOS_PER_DAY) {
+        toast('Maximum 3 photos per day.');
+        return;
+      }
+      const compressed = await window.ResetMoments.compressMomentImage(file);
+      await window.ResetMoments.setDayPhotos(selectedDay, [...existing, compressed]);
+      renderMomentPhotos(selectedDay, true);
+      toast('Happy moment photo saved on this device.');
+    } catch (err) {
+      toast(err.message || 'Could not add photo.');
+    } finally {
+      event.target.value = '';
+    }
+  });
+  $('#moment-photos-strip')?.addEventListener('click', async event => {
+    const delBtn = event.target.closest('[data-del-moment-photo]');
+    if (!delBtn || !window.ResetMoments || !canLog()) return;
+    const idx = Number(delBtn.dataset.delMomentPhoto);
+    const existing = await window.ResetMoments.getDayPhotos(selectedDay);
+    const next = existing.filter((_, i) => i !== idx);
+    await window.ResetMoments.setDayPhotos(selectedDay, next);
+    renderMomentPhotos(selectedDay, true);
+    toast('Photo removed.');
+  });
+  $('#replay-memories-btn')?.addEventListener('click', openMemoriesReplay);
+  $('#memories-timeline')?.addEventListener('click', event => {
+    const btn = event.target.closest('[data-jump-memory-day]');
+    if (!btn) return;
+    selectedDay = Number(btn.dataset.jumpMemoryDay);
+    $('#memories-dialog')?.close();
+    if (view !== 'today') { location.hash = 'today'; setView('today'); }
+    else render();
+  });
+  let speechRecognition = null;
+  let isListening = false;
+  $('#voice-note-btn')?.addEventListener('click', () => {
+    if (!canLog()) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      toast('Voice dictation is not supported in this browser — use your keyboard mic or type.');
+      return;
+    }
+    if (isListening && speechRecognition) {
+      speechRecognition.stop();
+      return;
+    }
+    speechRecognition = new SpeechRec();
+    speechRecognition.continuous = true;
+    speechRecognition.interimResults = false;
+    speechRecognition.lang = navigator.language || 'en-IN';
+    const btn = $('#voice-note-btn');
+    const baseText = $('#daily-note').value.trim();
+    let transcriptAcc = '';
+    speechRecognition.onstart = () => {
+      isListening = true;
+      btn.classList.add('listening');
+      btn.setAttribute('aria-pressed', 'true');
+      $('#note-status').textContent = 'Listening... tap mic to stop.';
+    };
+    speechRecognition.onresult = event => {
+      let latest = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) latest += `${event.results[i][0].transcript} `;
+      }
+      if (latest.trim()) {
+        transcriptAcc += latest;
+        const combined = baseText ? `${baseText}\n${transcriptAcc.trim()}` : transcriptAcc.trim();
+        $('#daily-note').value = combined.slice(0, 5000);
+        state.notes[selectedDay] = $('#daily-note').value;
+        save();
+      }
+    };
+    speechRecognition.onerror = () => {
+      toast('Could not capture voice. Check microphone permission.');
+    };
+    speechRecognition.onend = () => {
+      isListening = false;
+      btn.classList.remove('listening');
+      btn.setAttribute('aria-pressed', 'false');
+      $('#note-status').textContent = state.notes[selectedDay] ? 'Saved on this device.' : 'Just for you · Stored locally.';
+    };
+    speechRecognition.start();
   });
   function getOnboarded() {
     try { return localStorage.getItem(ONBOARDED_KEY) === '1'; } catch { return false; }

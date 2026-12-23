@@ -39,11 +39,11 @@ jobs:
 
       - name: Static Security Hygiene Check
         run: |
-          if grep -rnE "\b(eval|Function)\s*\(" core.js share-card.js app.js; then
+          if grep -rnE "\b(eval|Function)\s*\(" core.js share-card.js moments.js app.js; then
             echo "Unsafe dynamic code execution detected"
             exit 1
           fi
-          if grep -rnE "http://" index.html core.js share-card.js app.js; then
+          if grep -rnE "http://" index.html core.js share-card.js moments.js app.js; then
             echo "Insecure http:// URL detected"
             exit 1
           fi

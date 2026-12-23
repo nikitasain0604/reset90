@@ -79,3 +79,11 @@ test('identity phases, rescue mode, and streak shields work accurately', () => {
   assert.equal(core.dayStats(state, 1).done, 1);
   assert.ok(core.shieldsCount(state) >= 1);
 });
+
+test('moment image validation rejects oversized or invalid MIME types', () => {
+  const moments = require('./moments.js');
+  assert.equal(moments.validateMomentImage({ type: 'image/jpeg', size: 2048 }).ok, true);
+  assert.equal(moments.validateMomentImage({ type: 'image/webp', size: 2048 }).ok, true);
+  assert.equal(moments.validateMomentImage({ type: 'image/svg+xml', size: 2048 }).ok, false);
+  assert.equal(moments.validateMomentImage({ type: 'image/png', size: 12 * 1024 * 1024 }).ok, false);
+});

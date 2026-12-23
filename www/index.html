@@ -12,6 +12,7 @@
   <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script defer src="core.js"></script>
   <script defer src="share-card.js"></script>
+  <script defer src="moments.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -47,7 +48,7 @@
         <div class="legend"><span><span class="legend-dot done"></span>Done</span><span><span class="legend-dot missed"></span>Missed</span><span><span class="legend-dot blank"></span>Not logged</span><button id="clear-day" class="text-button">Clear this day</button></div>
         </section>
         <aside class="daily-aside"><section class="summary-panel"><div class="section-heading"><h3>Daily balance</h3><i data-lucide="circle-dot"></i></div><div class="donut" id="daily-donut"><div><strong id="daily-percent">0%</strong><span>complete</span></div></div><h3 id="daily-message">A little intention goes a long way.</h3><div class="daily-totals"><div><strong id="daily-done">0</strong><span>Done</span></div><div><strong id="daily-missed">0</strong><span>Missed</span></div><div><strong id="daily-open">10</strong><span>Not logged</span></div></div></section>
-        <section class="reflection"><div class="section-heading"><h3>A moment to reflect</h3><i data-lucide="notebook-pen"></i></div><label for="daily-note">What's on your mind today?</label><textarea id="daily-note" maxlength="5000" placeholder="A small win, a hard moment, something to remember..."></textarea><div class="reflection-footer"><span id="note-status">Just for you.</span><i data-lucide="lock-keyhole"></i></div></section>
+        <section class="reflection"><div class="section-heading"><h3>A moment to reflect</h3><div class="reflection-tools"><button type="button" class="icon-button" id="voice-note-btn" title="Voice-to-text dictation" aria-label="Voice-to-text dictation" aria-pressed="false"><i data-lucide="mic"></i></button><button type="button" class="icon-button" id="replay-memories-btn" title="Replay 90-day memories" aria-label="Replay 90-day memories"><i data-lucide="sparkles"></i></button></div></div><label for="daily-note">What's on your mind today?</label><textarea id="daily-note" maxlength="5000" placeholder="Tap mic to dictate or write a small win, a hard moment..."></textarea><div class="moment-photo-bar"><button type="button" class="button secondary" id="moment-photo-btn"><i data-lucide="camera"></i>Add happy moment</button><span class="muted small" id="moment-photo-count">0/3 photos</span><input type="file" id="moment-photo-file" accept="image/png,image/jpeg,image/webp" hidden></div><div id="moment-photos-strip" class="moment-photos-strip" hidden></div><div class="reflection-footer"><span id="note-status">Saved on this device.</span><i data-lucide="lock-keyhole"></i></div></section>
         <div class="gentle-note"><i data-lucide="heart"></i><p>A missed habit is a moment,<br>not your whole story.</p></div></aside></div>
       </section>
       <section id="journey-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Your 90 little steps</h2></div><div class="legend"><span><span class="legend-dot done"></span>100%</span><span><span class="legend-dot partial"></span>In progress</span><span><span class="legend-dot missed"></span>Missed only</span></div></div><div id="journey-grid" class="journey-grid"></div><div class="milestones" id="milestones"></div></section>
@@ -155,6 +156,14 @@
       </div>
     </div>
   </div>
+  <dialog id="memories-dialog" aria-labelledby="memories-title">
+    <div class="dialog-heading">
+      <div><div class="eyebrow">90-DAY MEMORY REPLAY</div><h2 id="memories-title">Your moments &amp; glimpses</h2></div>
+      <button type="button" class="icon-button" data-close="memories-dialog" aria-label="Close memory replay"><i data-lucide="x"></i></button>
+    </div>
+    <p class="field-note">Every reflection note and happy-moment photo across your 90 days, stored privately on this device.</p>
+    <div id="memories-timeline" class="memories-timeline"></div>
+  </dialog>
   <div id="effort-pill" class="effort-pill" hidden role="status">
     <span id="effort-label">Locked! How was it?</span>
     <div class="effort-actions">
