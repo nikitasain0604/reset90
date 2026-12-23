@@ -4,4 +4,6 @@
     <string name="title_activity_main">Reset 90</string>
     <string name="package_name">com.nikitasain.reset90</string>
     <string name="custom_url_scheme">com.nikitasain.reset90</string>
+    <string name="widget_name">Reset 90</string>
+    <string name="widget_description">Track your daily Reset 90 progress and habit streak from your home screen.</string>
 </resources>

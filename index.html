@@ -7,7 +7,7 @@
   <title>Reset 90 | A little better, every day</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script defer src="core.js"></script>
@@ -22,12 +22,13 @@
       <button class="nav-item active" data-view="today"><i data-lucide="sun"></i><span>My day</span><i class="nav-arrow" data-lucide="arrow-up-right"></i></button>
       <button class="nav-item" data-view="journey"><i data-lucide="calendar-days"></i><span>90-day journey</span></button>
       <button class="nav-item" data-view="insights"><i data-lucide="chart-no-axes-combined"></i><span>My insights</span></button>
+      <button class="nav-item" data-view="widget"><i data-lucide="smartphone"></i><span>Home widget</span></button>
     </nav>
     <div class="sidebar-challenge"><span class="eyebrow">ONE DAY AT A TIME</span><div class="serif">Small things.<br>Real change.</div><div class="mini-track"><span id="side-progress"></span></div><div id="side-caption" class="muted small"></div></div>
     <div class="sidebar-bottom"><button class="nav-item" id="settings-button"><i data-lucide="sliders-horizontal"></i><span>Challenge settings</span></button><div class="local-note"><span class="status-dot"></span><span id="save-status">Saved on this device</span></div></div>
   </aside>
   <main>
-    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span></div><div class="topbar-right"><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
+    <header class="topbar"><div><span class="topbar-label">A LITTLE BETTER, EVERY DAY</span> <span class="micro-tag is-live">90D · ACTIVE</span></div><div class="topbar-right"><button type="button" class="icon-button" id="theme-toggle" title="Switch Light / Night theme" aria-label="Switch Light / Night theme"><i data-lucide="moon"></i></button><span id="today-label"></span><span class="avatar" aria-label="Your personal space">YOU</span></div></header>
     <div class="page">
       <section class="intro"><div><div class="eyebrow" id="page-eyebrow">YOUR NEXT CHAPTER</div><h1 id="page-title">Make room for you.</h1><p id="page-subtitle">A fresh start. Small promises. A day that's yours.</p></div><div class="intro-actions"><button class="button secondary" id="blueprint-button"><i data-lucide="layers"></i>Blueprints</button><button class="button secondary" id="share-button"><i data-lucide="share-2"></i>Share card</button><button class="button secondary" id="manage-button"><i data-lucide="plus"></i>Manage habits</button></div></section>
       <section class="challenge-banner" aria-label="Challenge progress"><div class="banner-copy"><span class="eyebrow">THE 90-DAY RESET</span><h2>Progress, not perfection.</h2><p class="banner-quote">"Give yourself 90 honest days — and watch your entire life shift."</p><p id="challenge-dates"></p><div class="banner-progress"><span id="banner-fill"></span></div><div class="banner-footer"><span id="challenge-day"></span><span id="challenge-remaining"></span></div></div><div class="banner-emblem-panel" aria-label="Reset 90 brand emblem"><div class="banner-medallion"><img class="logo-light" src="assets/reset90-mark-sage.png" alt="Reset 90"><img class="logo-dark" src="assets/reset90-mark-night.png" alt="Reset 90"></div><span class="banner-emblem-caption">90 DAYS TO REWRITE YOUR ROUTINE</span></div></section>
@@ -51,6 +52,37 @@
       </section>
       <section id="journey-view" class="view" hidden><div class="section-heading"><div><div class="eyebrow">THE BIG PICTURE</div><h2>Your 90 little steps</h2></div><div class="legend"><span><span class="legend-dot done"></span>100%</span><span><span class="legend-dot partial"></span>In progress</span><span><span class="legend-dot missed"></span>Missed only</span></div></div><div id="journey-grid" class="journey-grid"></div><div class="milestones" id="milestones"></div></section>
       <section id="insights-view" class="view" hidden><div class="insight-layout"><section><div class="section-heading"><div><div class="eyebrow">CONSISTENCY OVER TIME</div><h2>Your weekly rhythm</h2></div></div><div id="weekly-chart" class="weekly-chart"></div><div class="chart-caption">Habit completion by challenge week · elapsed days only</div></section><section class="insight-summary"><h3>Your check-ins</h3><div id="checkin-summary"></div></section></div><div class="section-heading habit-breakdown-heading"><div><div class="eyebrow">HABIT BY HABIT</div><h2>Where you're growing</h2></div></div><div id="habit-breakdown" class="habit-breakdown"></div></section>
+      <section id="widget-view" class="view" hidden>
+        <section class="widget-showcase" aria-label="Android home screen widget preview">
+          <div class="widget-showcase-head">
+            <div>
+              <div class="eyebrow">ANDROID HOME SCREEN · 4×2 BENTO</div>
+              <h2>Live Home Screen Widget</h2>
+              <p class="muted small">Synced live with your check-ins. Long-press your Android home screen → Widgets → Reset 90.</p>
+            </div>
+            <div class="widget-style-switch" role="group" aria-label="Widget style">
+              <button type="button" class="category-tab active" data-widget-style="obsidian">Obsidian Bento</button>
+              <button type="button" class="category-tab" data-widget-style="sage">Sage Glass</button>
+            </div>
+          </div>
+          <div class="phone-stage" data-wallpaper="obsidian">
+            <div class="phone-statusbar"><span>09:41</span><span class="phone-status-icons">5G · 94%</span></div>
+            <article class="android-widget style-obsidian" id="android-widget-preview">
+              <header class="aw-head">
+                <span class="aw-brand">RESET 90<span class="aw-dot">.</span></span>
+                <span class="aw-day-pill" id="widget-day">DAY 01 / 90</span>
+              </header>
+              <div class="aw-metrics">
+                <div class="aw-ratio-block"><strong id="widget-ratio">0/10</strong><span>HABITS DONE</span></div>
+                <div class="aw-streak-block"><span class="aw-streak-pill" id="widget-streak">0D STREAK</span><span class="aw-pct" id="widget-pct">0%</span></div>
+              </div>
+              <div class="aw-progress-track" aria-hidden="true"><span class="aw-progress-fill" id="widget-progress-fill" style="width:0%"></span></div>
+              <footer class="aw-foot"><div class="aw-dots" id="widget-dots" aria-hidden="true"></div><span class="aw-cta">TAP TO LOG →</span></footer>
+            </article>
+            <div class="phone-dock" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </section>
+      </section>
       <footer class="page-footer"><span>90 days. A thousand small beginnings.</span><span>Made for your own pace.<i data-lucide="sprout"></i></span></footer>
     </div>
   </main>

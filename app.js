@@ -129,18 +129,56 @@
       return `<div class="breakdown-row"><div class="breakdown-title">${icon(habit.icon)}<span>${escape(habit.name)}</span></div><div class="breakdown-track" role="meter" aria-label="${escape(habit.name)} completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></div><div class="breakdown-score">${percent}%<small>${done}/${stats.elapsed} days</small></div></div>`;
     }).join('');
   }
+  function syncNativeAndPreviewWidget() {
+    const dayNum = Math.max(1, C.elapsed(state.start));
+    const stats = C.dayStats(state, dayNum);
+    const overall = C.analytics(state);
+    const total = state.habits.length;
+    const done = stats.done;
+    const pct = stats.percent;
+    const streak = overall.streak;
+
+    if ($('#widget-day')) {
+      $('#widget-day').textContent = `DAY ${String(dayNum).padStart(2, '0')} / 90`;
+      $('#widget-ratio').textContent = `${done}/${total}`;
+      $('#widget-streak').textContent = `${streak}D STREAK`;
+      $('#widget-pct').textContent = `${pct}%`;
+      $('#widget-progress-fill').style.width = `${pct}%`;
+      const dotsCount = Math.min(10, total);
+      const doneDots = total ? Math.round((done / total) * dotsCount) : 0;
+      $('#widget-dots').innerHTML = Array.from({ length: dotsCount }, (_, idx) => `<span class="${idx < doneDots ? 'is-done' : ''}"></span>`).join('');
+    }
+    try {
+      const widgetPlugin = window.Capacitor?.Plugins?.Reset90Widget;
+      if (widgetPlugin && typeof widgetPlugin.updateWidget === 'function') {
+        widgetPlugin.updateWidget({
+          day: dayNum,
+          done,
+          total,
+          streak,
+          blueprint: state.blueprint || 'personal'
+        });
+      }
+    } catch {}
+  }
   function render() {
     renderOverview();
     renderDaily();
     if (view === 'journey') renderJourney();
     if (view === 'insights') renderInsights();
+    syncNativeAndPreviewWidget();
     icons();
   }
   function setView(next) {
-    view = ['today', 'journey', 'insights'].includes(next) ? next : 'today';
+    view = ['today', 'journey', 'insights', 'widget'].includes(next) ? next : 'today';
     document.querySelectorAll('.view').forEach(element => { element.hidden = element.id !== `${view}-view`; });
     document.querySelectorAll('[data-view]').forEach(element => { element.classList.toggle('active', element.dataset.view === view); element.setAttribute('aria-current', element.dataset.view === view ? 'page' : 'false'); });
-    const copy = { today: ['YOUR NEXT CHAPTER', 'Make room for you.', "A fresh start. Small promises. A day that's yours."], journey: ['ONE DAY AT A TIME', 'Look how far you go.', 'Every day is a new place to begin.'], insights: ['YOUR PERSONAL PATTERNS', 'Small steps, adding up.', 'A little perspective on the promises you keep.'] }[view];
+    const copy = {
+      today: ['YOUR NEXT CHAPTER', 'Make room for you.', "A fresh start. Small promises. A day that's yours."],
+      journey: ['ONE DAY AT A TIME', 'Look how far you go.', 'Every day is a new place to begin.'],
+      insights: ['YOUR PERSONAL PATTERNS', 'Small steps, adding up.', 'A little perspective on the promises you keep.'],
+      widget: ['ANDROID HOME SCREEN', 'Keep Day 1 in sight.', 'Your live 4×2 Bento widget updates automatically every time you log a habit.']
+    }[view];
     ['#page-eyebrow', '#page-title', '#page-subtitle'].forEach((selector, index) => { $(selector).textContent = copy[index]; });
     render();
   }
@@ -523,6 +561,19 @@
   $('#theme-toggle')?.addEventListener('click', () => {
     const current = document.documentElement.getAttribute('data-theme');
     applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+  document.querySelectorAll('[data-widget-style]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const style = btn.dataset.widgetStyle === 'sage' ? 'sage' : 'obsidian';
+      document.querySelectorAll('[data-widget-style]').forEach(item => item.classList.toggle('active', item === btn));
+      const preview = $('#android-widget-preview');
+      const stage = document.querySelector('.phone-stage');
+      if (preview) {
+        preview.classList.toggle('style-obsidian', style === 'obsidian');
+        preview.classList.toggle('style-sage', style === 'sage');
+      }
+      if (stage) stage.dataset.wallpaper = style;
+    });
   });
   setView(location.hash.slice(1));
   if (!getOnboarded()) openOnboarding(0);
