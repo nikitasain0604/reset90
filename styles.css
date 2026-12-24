@@ -769,3 +769,733 @@ dialog.profile-sheet{
 .ui-switch input:checked + .ui-switch-track{background:var(--green)}
 .ui-switch input:checked + .ui-switch-track::before{transform:translateX(18px)}
 .ui-switch input:focus-visible + .ui-switch-track{outline:2px solid var(--green);outline-offset:2px}
+
+
+/* ==========================================================================
+   Tactile & Interactive Polish (Preserves exact Reset 90 layout & features)
+   ========================================================================== */
+
+/* View Transitions API smooth cross-fade (progressive enhancement) */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.2s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Tactile Buttons & Navigation */
+.button,
+.icon-button,
+.nav-item,
+.week-day,
+.category-tab {
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease,
+              color 0.18s ease;
+}
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.week-day:active,
+.status-button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.nav-item:hover:not(.active) {
+  background: color-mix(in srgb, var(--mint) 55%, transparent);
+  transform: translateX(2px);
+}
+.nav-item.active {
+  box-shadow: inset 3px 0 0 var(--green);
+}
+
+/* Subtle Warmth & Depth on Header Pills */
+#shields-pill {
+  background: color-mix(in srgb, #d97706 10%, var(--surface-elevated));
+  border-color: color-mix(in srgb, #d97706 28%, var(--line));
+  color: #b45309;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+[data-theme="dark"] #shields-pill {
+  color: #fbbf24;
+}
+#shields-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.15);
+}
+
+/* Interactive 7-Day Week Strip */
+.week-day {
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.week-day:hover:not(.active) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--green) 40%, var(--line));
+  box-shadow: var(--shadow-sm);
+}
+.week-day.active {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--green) 16%, transparent);
+  transform: translateY(-1px);
+}
+.week-day.complete .week-dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 22%, transparent);
+}
+
+/* Interactive Habit Rows (Desktop + Mobile Card Polish) */
+.habit-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.habit-row {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 15px;
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.18s ease,
+              border-color 0.18s ease,
+              background-color 0.2s ease;
+}
+.habit-row:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.habit-row.swiping {
+  transition: none;
+  z-index: 2;
+}
+.habit-row::after {
+  content: "MINI 🛡️";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: #d97706;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.habit-row.swiping-left::after {
+  opacity: 1;
+}
+
+/* Completed & Mini Habit Card States */
+.habit-row:has(.status-button.done[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--mint) 62%, var(--surface-elevated));
+  border-color: color-mix(in srgb, var(--green) 38%, var(--line));
+  box-shadow: inset 3.5px 0 0 var(--green), var(--shadow-sm);
+}
+.habit-row:has(.status-button.done[aria-pressed="true"]) .habit-text h3 {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--green) 55%, transparent);
+  opacity: 0.78;
+}
+.habit-row:has(.status-button.rescue[aria-pressed="true"]) {
+  background: color-mix(in srgb, #f59e0b 10%, var(--surface-elevated));
+  border-color: color-mix(in srgb, #d97706 40%, var(--line));
+  box-shadow: inset 3.5px 0 0 #d97706, var(--shadow-sm);
+}
+.habit-row:has(.status-button.missed[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--coral) 8%, var(--surface-elevated));
+  border-color: color-mix(in srgb, var(--coral) 35%, var(--line));
+  opacity: 0.86;
+}
+
+/* Keep Mobile Habit Rows Interactive & Card-Like (Not Flat Notepad) */
+@media (max-width: 740px) {
+  .habit-list {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .habit-row {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-elevated);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .habit-row:has(.status-button.done[aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--mint) 62%, var(--surface-elevated));
+    border-color: color-mix(in srgb, var(--green) 38%, var(--line));
+  }
+}
+
+/* Spring Pop on Status Buttons */
+.status-button {
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              color 0.18s ease,
+              box-shadow 0.18s ease;
+}
+.status-button:hover:not(:disabled) {
+  transform: scale(1.08);
+  border-color: var(--green);
+}
+.status-button.done[aria-pressed="true"] {
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--green) 35%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-button.done[aria-pressed="true"],
+  .status-button.missed[aria-pressed="true"] {
+    animation: tactile-pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes tactile-pop {
+    0% { transform: scale(0.84); }
+    55% { transform: scale(1.16); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* Micro-Sparkle Burst Particles on Habit Lock-In */
+.spark-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10;
+  animation: spark-fly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes spark-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--tx, 20px), var(--ty, -24px)) scale(0.2); }
+}
+
+/* Interactive Mood Chips inside Reflection Card */
+.mood-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.mood-chip {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 550;
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.15s ease,
+              border-color 0.15s ease;
+}
+.mood-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--green);
+}
+.mood-chip.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+/* Interactive Stat Cards & Chart Bars */
+.stat {
+  border-radius: 12px;
+  padding: 12px;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+.stat:hover {
+  transform: translateY(-2px);
+  background: var(--surface-elevated);
+}
+.chart-bar {
+  transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+}
+.chart-column:hover .chart-bar {
+  filter: brightness(1.08);
+}
+.journey-day {
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.journey-day:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--green);
+}
+
+
+/* ==========================================================================
+   Vibrant Consumer-App Palette & Visual Hierarchy (Reset 90 App Polish)
+   ========================================================================== */
+
+:root {
+  --ink: #181824;
+  --muted: #64677a;
+  --green: #6d28d9;
+  --mint: #f3e8ff;
+  --line: #e7e8f0;
+  --line-strong: #d4d6e4;
+  --coral: #f43f5e;
+  --paper: #f7f8fc;
+  --white: #ffffff;
+  --surface-elevated: #ffffff;
+  --shadow-sm: 0 2px 10px rgba(24, 24, 36, 0.045);
+  --shadow-md: 0 12px 28px rgba(109, 40, 217, 0.1);
+}
+
+[data-theme="dark"] {
+  --ink: #f4f4f8;
+  --muted: #9b9eb3;
+  --green: #a78bfa;
+  --mint: #241b3d;
+  --line: #27293a;
+  --line-strong: #373a52;
+  --coral: #fb7185;
+  --paper: #0e0f17;
+  --white: #151724;
+  --surface-elevated: #191b2b;
+  --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.48);
+}
+
+/* Crisp App Header & Brand */
+.sidebar {
+  background: var(--white);
+  box-shadow: 2px 0 18px rgba(24, 24, 36, 0.03);
+}
+.brand-dot {
+  color: #f43f5e;
+}
+.nav-item.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--green) 14%, transparent), color-mix(in srgb, var(--green) 5%, transparent));
+  color: var(--green);
+  font-weight: 650;
+}
+.mini-track span {
+  background: linear-gradient(90deg, #6d28d9, #ec4899);
+}
+
+/* Topbar Badges */
+#phase-pill.is-live {
+  background: linear-gradient(135deg, #6d28d9, #9333ea);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+}
+.avatar {
+  background: linear-gradient(135deg, #6d28d9, #ec4899) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.24);
+}
+
+/* Vibrant Gradient Hero Challenge Banner (Now visible & punchy!) */
+.challenge-banner {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 52%, #fce7f3 100%);
+  border: 1px solid rgba(109, 40, 217, 0.14);
+  box-shadow: 0 12px 32px rgba(109, 40, 217, 0.08);
+  margin-bottom: 24px;
+}
+[data-theme="dark"] .challenge-banner {
+  background: linear-gradient(135deg, #17253b 0%, #24173b 52%, #33162a 100%);
+  border-color: rgba(167, 139, 250, 0.2);
+}
+.banner-copy .eyebrow {
+  color: #6d28d9;
+}
+[data-theme="dark"] .banner-copy .eyebrow {
+  color: #c4b5fd;
+}
+.banner-progress {
+  background: rgba(109, 40, 217, 0.14);
+  height: 7px;
+}
+.banner-progress span {
+  background: linear-gradient(90deg, #6d28d9, #ec4899);
+}
+
+/* Action Buttons in Intro */
+.intro-actions .button.secondary {
+  background: var(--surface-elevated);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+  border-radius: 10px;
+}
+.intro-actions .button.secondary:hover:not(:disabled) {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--mint);
+  transform: translateY(-1px);
+}
+#manage-button {
+  background: linear-gradient(135deg, #6d28d9, #7c3aed);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.26);
+}
+#manage-button:hover:not(:disabled) {
+  color: #fff;
+  filter: brightness(1.06);
+}
+
+/* Colorful Category Icon-Pill Bar (Zepto-inspired category strip) */
+.habit-toolbar {
+  border-bottom: 0;
+  padding-bottom: 6px;
+  gap: 12px;
+}
+.category-tabs {
+  gap: 8px;
+}
+.category-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-elevated);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+}
+.category-tab svg {
+  width: 14px;
+  height: 14px;
+}
+.category-tab:hover:not(.active) {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.category-tab.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
+}
+
+/* Color-Coded Habit Symbols & Cards */
+.habit-symbol {
+  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+}
+.habit-row[data-category="Movement"] .habit-symbol {
+  background: #ffedd5;
+  color: #ea580c;
+}
+.habit-row[data-category="Self-care"] .habit-symbol {
+  background: #fce7f3;
+  color: #db2777;
+}
+.habit-row[data-category="Mind"] .habit-symbol {
+  background: #e0e7ff;
+  color: #4f46e5;
+}
+.habit-row[data-category="Nutrition"] .habit-symbol {
+  background: #ccfbf1;
+  color: #0d9488;
+}
+.habit-row[data-category="Other"] .habit-symbol {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+[data-theme="dark"] .habit-row[data-category="Movement"] .habit-symbol {
+  background: rgba(234, 88, 12, 0.18);
+  color: #fb923c;
+}
+[data-theme="dark"] .habit-row[data-category="Self-care"] .habit-symbol {
+  background: rgba(219, 39, 119, 0.18);
+  color: #f472b6;
+}
+[data-theme="dark"] .habit-row[data-category="Mind"] .habit-symbol {
+  background: rgba(79, 70, 229, 0.22);
+  color: #818cf8;
+}
+[data-theme="dark"] .habit-row[data-category="Nutrition"] .habit-symbol {
+  background: rgba(13, 148, 136, 0.2);
+  color: #2dd4bf;
+}
+[data-theme="dark"] .habit-row[data-category="Other"] .habit-symbol {
+  background: rgba(124, 58, 237, 0.22);
+  color: #c4b5fd;
+}
+
+/* 2-Column App-Grid on Desktop for Habit Cards */
+@media (min-width: 1080px) {
+  .habit-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+/* Vibrant Reflection Card */
+.reflection {
+  background: linear-gradient(155deg, #fff7ed 0%, #fdf2f8 55%, #f5f3ff 100%);
+  border: 1px solid rgba(219, 39, 119, 0.14);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .reflection {
+  background: linear-gradient(155deg, #1d1626 0%, #241624 100%);
+  border-color: rgba(244, 114, 182, 0.18);
+}
+.reflection textarea {
+  background: rgba(255, 255, 255, 0.78);
+  border-radius: 10px;
+}
+[data-theme="dark"] .reflection textarea {
+  background: rgba(14, 15, 23, 0.65);
+}
+
+/* Vibrant Stat Cards */
+.stat {
+  background: var(--surface-elevated);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.stat-icon.green { background: #f3e8ff; color: #6d28d9; }
+.stat-icon.coral { background: #ffe4e6; color: #e11d48; }
+.stat-icon.lilac { background: #e0e7ff; color: #4f46e5; }
+.stat-icon.yellow { background: #fef3c7; color: #d97706; }
+
+/* Progress Ring Gradient Accent */
+.today-ring-fill {
+  stroke: #6d28d9;
+}
+.today-ring.is-complete .today-ring-fill {
+  stroke: #0d9488;
+}
+
+
+/* ==========================================================================
+   Sanzo Wada — A Dictionary of Color Combinations (Japanese Studio Palettes)
+   ========================================================================== */
+
+/* 1. Default: Kyoto Cerulean & English Red (Combination 1) */
+:root,
+[data-palette="kyoto"] {
+  --ink: #1c242b;
+  --muted: #5d6a75;
+  --green: #0093a5;        /* Cerulean Blue */
+  --accent-2: #d96629;     /* English Red */
+  --mint: #e3f4f6;
+  --line: #e4e1da;
+  --line-strong: #cfc9be;
+  --coral: #d96629;
+  --paper: #faf7f2;        /* Warm Washi */
+  --white: #ffffff;
+  --surface-elevated: #ffffff;
+  --banner-grad: linear-gradient(135deg, #e3f4f6 0%, #faf3eb 54%, #fcece4 100%);
+  --reflection-grad: linear-gradient(155deg, #fef6f0 0%, #f4fafb 100%);
+}
+[data-theme="dark"][data-palette="kyoto"],
+[data-theme="dark"]:root {
+  --ink: #f1f4f6;
+  --muted: #9aa7b2;
+  --green: #22b8cf;
+  --accent-2: #f0844a;
+  --mint: #122c33;
+  --line: #232c33;
+  --line-strong: #34414b;
+  --coral: #f0844a;
+  --paper: #0e1317;
+  --white: #141b20;
+  --surface-elevated: #182127;
+  --banner-grad: linear-gradient(135deg, #102a31 0%, #1d1b20 55%, #2e1a14 100%);
+  --reflection-grad: linear-gradient(155deg, #1e1916 0%, #112227 100%);
+}
+
+/* 2. Sakura & Pale Lemon (Combination 169: Corinthian Pink, Pale Lemon, Warm Gray) */
+[data-palette="sakura"] {
+  --ink: #2a2426;
+  --muted: #706669;
+  --green: #c95b6b;        /* Deep Corinthian Rose */
+  --accent-2: #d99b26;     /* Warm Ochre */
+  --mint: #fdecef;
+  --line: #ebe2df;
+  --line-strong: #d8cac6;
+  --coral: #c95b6b;
+  --paper: #fdf9f6;
+  --white: #ffffff;
+  --surface-elevated: #ffffff;
+  --banner-grad: linear-gradient(135deg, #fdecef 0%, #fff8dc 55%, #f4f1ee 100%);
+  --reflection-grad: linear-gradient(155deg, #fffbeb 0%, #fdecef 100%);
+}
+[data-theme="dark"][data-palette="sakura"] {
+  --ink: #f7f1f2;
+  --muted: #b3a4a8;
+  --green: #f28b99;
+  --accent-2: #f3c65f;
+  --mint: #331c21;
+  --line: #33272a;
+  --line-strong: #47363b;
+  --coral: #f28b99;
+  --paper: #141012;
+  --white: #1c1619;
+  --surface-elevated: #221b1e;
+  --banner-grad: linear-gradient(135deg, #331a20 0%, #2b2619 55%, #211d1f 100%);
+  --reflection-grad: linear-gradient(155deg, #272116 0%, #2e191e 100%);
+}
+
+/* 3. Tyrian Indigo & Ivory Buff (Combinations 2 & 11) */
+[data-palette="indigo"] {
+  --ink: #1a2232;
+  --muted: #5e687a;
+  --green: #24476e;        /* Tyrian Indigo */
+  --accent-2: #d9822b;     /* Yellow-Orange */
+  --mint: #e8eff7;
+  --line: #e4dfd4;
+  --line-strong: #cfc8b9;
+  --coral: #d9822b;
+  --paper: #f8f5ee;        /* Ivory Buff Wash */
+  --white: #ffffff;
+  --surface-elevated: #ffffff;
+  --banner-grad: linear-gradient(135deg, #e8eff7 0%, #f5edd9 55%, #fbe8d3 100%);
+  --reflection-grad: linear-gradient(155deg, #f9f1de 0%, #edf2f8 100%);
+}
+[data-theme="dark"][data-palette="indigo"] {
+  --ink: #eef2f7;
+  --muted: #98a4b8;
+  --green: #6ea3db;
+  --accent-2: #f2a65a;
+  --mint: #182538;
+  --line: #232d3d;
+  --line-strong: #324157;
+  --coral: #f2a65a;
+  --paper: #0d121b;
+  --white: #131a26;
+  --surface-elevated: #172030;
+  --banner-grad: linear-gradient(135deg, #162438 0%, #292319 55%, #2f1f14 100%);
+  --reflection-grad: linear-gradient(155deg, #241e16 0%, #141f30 100%);
+}
+
+/* 4. Sencha & Persimmon (Japanese Tea & Kaki) */
+[data-palette="sencha"] {
+  --ink: #1f2622;
+  --muted: #616b65;
+  --green: #2e6f5e;        /* Deep Sencha */
+  --accent-2: #e05a2b;     /* Persimmon */
+  --mint: #e6f2ee;
+  --line: #e3dfd7;
+  --line-strong: #cdc7bc;
+  --coral: #e05a2b;
+  --paper: #f6f3ec;
+  --white: #ffffff;
+  --surface-elevated: #ffffff;
+  --banner-grad: linear-gradient(135deg, #e6f2ee 0%, #f6f1e6 55%, #fceae2 100%);
+  --reflection-grad: linear-gradient(155deg, #fdf0ea 0%, #eaf4f0 100%);
+}
+[data-theme="dark"][data-palette="sencha"] {
+  --ink: #eff4f1;
+  --muted: #9aa7a0;
+  --green: #4fb398;
+  --accent-2: #f4825a;
+  --mint: #152b25;
+  --line: #222e2a;
+  --line-strong: #31423c;
+  --coral: #f4825a;
+  --paper: #0d1311;
+  --white: #131b18;
+  --surface-elevated: #17221e;
+  --banner-grad: linear-gradient(135deg, #142b24 0%, #1f1e18 55%, #2d1b14 100%);
+  --reflection-grad: linear-gradient(155deg, #261914 0%, #13251f 100%);
+}
+
+/* Apply Palette Tokens Across All Hero, Pills, & Interactive Elements */
+.challenge-banner {
+  background: var(--banner-grad);
+  border-color: color-mix(in srgb, var(--green) 18%, var(--line));
+}
+.banner-copy .eyebrow {
+  color: var(--green);
+}
+.banner-progress span,
+.mini-track span {
+  background: linear-gradient(90deg, var(--green), var(--accent-2, var(--coral)));
+}
+.reflection {
+  background: var(--reflection-grad);
+  border-color: color-mix(in srgb, var(--accent-2, var(--coral)) 18%, var(--line));
+}
+#phase-pill.is-live {
+  background: linear-gradient(135deg, var(--green), var(--accent-2, var(--coral)));
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--green) 26%, transparent);
+}
+.avatar {
+  background: linear-gradient(135deg, var(--green), var(--accent-2, var(--coral))) !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--green) 24%, transparent);
+}
+#manage-button {
+  background: linear-gradient(135deg, var(--green), color-mix(in srgb, var(--green) 80%, #000));
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--green) 26%, transparent);
+}
+.today-ring-fill {
+  stroke: var(--green);
+}
+.today-ring.is-complete .today-ring-fill {
+  stroke: var(--accent-2, var(--green));
+}
+
+/* Topbar 1-Click Sanzo Wada Palette Switcher Pill */
+.palette-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 33px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.palette-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--green);
+  box-shadow: var(--shadow-md);
+}
+.palette-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green) 50%, var(--accent-2, var(--coral)) 50%);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+/* Interactive Today Ring (Click to jump/highlight next pending habit) */
+.today-ring {
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.today-ring:hover {
+  transform: scale(1.08);
+}
+.habit-row.focus-pulse {
+  animation: focus-ring-pulse 0.85s ease-out;
+}
+@keyframes focus-ring-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: var(--shadow-sm); }
+}

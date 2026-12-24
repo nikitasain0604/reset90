@@ -4,6 +4,13 @@
   const KEY = 'reset90.challenge.v1';
   const ONBOARDED_KEY = 'reset90.onboarded.v1';
   const THEME_KEY = 'reset90.theme.v1';
+  const PALETTE_KEY = 'reset90.palette.v1';
+  const PALETTES = [
+    { id: 'kyoto', name: 'Kyoto', label: 'Sanzo Wada Comb. 1 · Cerulean & English Red' },
+    { id: 'sakura', name: 'Sakura', label: 'Sanzo Wada Comb. 169 · Corinthian Pink & Pale Lemon' },
+    { id: 'indigo', name: 'Indigo', label: 'Sanzo Wada Comb. 2/11 · Tyrian Indigo & Ivory Buff' },
+    { id: 'sencha', name: 'Sencha', label: 'Japanese Studio · Sencha & Persimmon' }
+  ];
   const SOUND_KEY = 'reset90.sound.v1';
   const PROFILE_KEY = 'reset90.profile.v1';
   const LAST_BACKUP_KEY = 'reset90.last_backup.v1';
@@ -127,6 +134,28 @@
     row.appendChild(el);
     setTimeout(() => el.remove(), 800);
   }
+  function spawnSparkBurst(habitId, color = 'var(--green)') {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const row = document.querySelector(`.habit-row[data-habit-row="${habitId}"]`);
+    const btn = row?.querySelector('.status-button.done');
+    if (!row || !btn) return;
+    const rRect = row.getBoundingClientRect();
+    const bRect = btn.getBoundingClientRect();
+    const ox = bRect.left - rRect.left + bRect.width / 2;
+    const oy = bRect.top - rRect.top + bRect.height / 2;
+    const vectors = [[-22, -20], [0, -28], [22, -20], [-26, 8], [26, 8], [0, 24]];
+    vectors.forEach(([tx, ty]) => {
+      const dot = document.createElement('span');
+      dot.className = 'spark-dot';
+      dot.style.left = `${ox}px`;
+      dot.style.top = `${oy}px`;
+      dot.style.background = color;
+      dot.style.setProperty('--tx', `${tx}px`);
+      dot.style.setProperty('--ty', `${ty}px`);
+      row.appendChild(dot);
+      setTimeout(() => dot.remove(), 560);
+    });
+  }
   const dateLabel = (date, options) => date.toLocaleDateString(undefined, options);
   const icons = () => { if (window.lucide) window.lucide.createIcons(); };
   function toast(message) {
@@ -192,7 +221,8 @@
     }).join('');
     const categories = ['All', ...new Set(state.habits.map(habit => habit.category))];
     if (!categories.includes(category)) category = 'All';
-    $('#category-tabs').innerHTML = categories.map(name => `<button class="category-tab ${category === name ? 'active' : ''}" data-category-filter="${escape(name)}" aria-pressed="${category === name}">${escape(name)}</button>`).join('');
+    const catIcons = { All: 'layout-grid', Movement: 'footprints', 'Self-care': 'sparkles', Mind: 'book-open', Nutrition: 'salad', Other: 'layers' };
+    $('#category-tabs').innerHTML = categories.map(name => `<button class="category-tab ${category === name ? 'active' : ''}" data-category-filter="${escape(name)}" aria-pressed="${category === name}">${icon(catIcons[name] || 'tag')}<span>${escape(name)}</span></button>`).join('');
     $('#habit-count').textContent = `${stats.done}/${state.habits.length} done`;
     $('#future-notice').hidden = writable;
     const visibleHabits = state.habits.filter(habit => {
@@ -215,8 +245,14 @@
       $('#today-ring').setAttribute('aria-label', `Day ${selectedDay} completion ring: ${stats.percent}%`);
       $('#today-ring').classList.toggle('is-complete', stats.percent === 100);
     }
-    $('#daily-note').value = state.notes[selectedDay] || '';
+    const currentNote = state.notes[selectedDay] || '';
+    $('#daily-note').value = currentNote;
     $('#daily-note').disabled = !writable;
+    document.querySelectorAll('.mood-chip').forEach(chip => {
+      const tag = `[${chip.dataset.mood}]`;
+      chip.classList.toggle('active', currentNote.includes(tag));
+      chip.disabled = !writable;
+    });
     $('#note-status').textContent = state.notes[selectedDay] ? 'Saved on this device.' : 'Just for you · Stored locally.';
     $('#clear-day').disabled = !writable || (!stats.done && !stats.missed);
     renderMomentPhotos(selectedDay, writable);
@@ -458,19 +494,27 @@
     icons();
   }
   function setView(next) {
-    view = ['today', 'journey', 'insights', 'widget'].includes(next) ? next : 'today';
-    document.querySelectorAll('.view').forEach(element => { element.hidden = element.id !== `${view}-view`; });
-    if ($('.challenge-banner')) $('.challenge-banner').hidden = view !== 'journey';
-    if ($('.stat-grid')) $('.stat-grid').hidden = view !== 'insights';
-    document.querySelectorAll('[data-view]').forEach(element => { element.classList.toggle('active', element.dataset.view === view); element.setAttribute('aria-current', element.dataset.view === view ? 'page' : 'false'); });
-    const copy = {
-      today: ['YOUR NEXT CHAPTER', 'Make room for you.', "A fresh start. Small promises. A day that's yours."],
-      journey: ['ONE DAY AT A TIME', 'Look how far you go.', 'Every day is a new place to begin.'],
-      insights: ['YOUR PERSONAL PATTERNS', 'Small steps, adding up.', 'A little perspective on the promises you keep.'],
-      widget: ['ANDROID HOME SCREEN', 'Keep Day 1 in sight.', 'Your live 4×2 Bento widget updates automatically every time you log a habit.']
-    }[view];
-    ['#page-eyebrow', '#page-title', '#page-subtitle'].forEach((selector, index) => { $(selector).textContent = copy[index]; });
-    render();
+    const nextView = ['today', 'journey', 'insights', 'widget'].includes(next) ? next : 'today';
+    const applyView = () => {
+      view = nextView;
+      document.querySelectorAll('.view').forEach(element => { element.hidden = element.id !== `${view}-view`; });
+      if ($('.challenge-banner')) $('.challenge-banner').hidden = view !== 'today' && view !== 'journey';
+      if ($('.stat-grid')) $('.stat-grid').hidden = view !== 'insights';
+      document.querySelectorAll('[data-view]').forEach(element => { element.classList.toggle('active', element.dataset.view === view); element.setAttribute('aria-current', element.dataset.view === view ? 'page' : 'false'); });
+      const copy = {
+        today: ['YOUR NEXT CHAPTER', 'Make room for you.', "A fresh start. Small promises. A day that's yours."],
+        journey: ['ONE DAY AT A TIME', 'Look how far you go.', 'Every day is a new place to begin.'],
+        insights: ['YOUR PERSONAL PATTERNS', 'Small steps, adding up.', 'A little perspective on the promises you keep.'],
+        widget: ['ANDROID HOME SCREEN', 'Keep Day 1 in sight.', 'Your live 4×2 Bento widget updates automatically every time you log a habit.']
+      }[view];
+      ['#page-eyebrow', '#page-title', '#page-subtitle'].forEach((selector, index) => { $(selector).textContent = copy[index]; });
+      render();
+    };
+    if (document.startViewTransition && view !== nextView && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      document.startViewTransition(applyView);
+    } else {
+      applyView();
+    }
   }
   function renderManage() {
     $('#manage-count').textContent = `${state.habits.length}/30 habits`;
@@ -500,6 +544,7 @@
     if (!clearing && (nextStatus === 'done' || nextStatus === 'rescue')) {
       playLockSound(nextStatus);
       spawnXpFloat(habitId, nextStatus === 'rescue' ? '+5 XP 🛡️' : '+10 XP ✓');
+      spawnSparkBurst(habitId, nextStatus === 'rescue' ? '#d97706' : 'var(--green)');
       const habit = state.habits.find(item => item.id === habitId);
       if (habit && nextStatus === 'done') showEffortPill(habit.name);
     } else if (!clearing && nextStatus === 'missed') {
@@ -512,6 +557,7 @@
   }
   let holdTimer = null;
   let holdTriggered = false;
+  let activeSwipeRow = null;
   document.addEventListener('pointerdown', event => {
     const doneBtn = event.target.closest('.status-button.done:not(:disabled)');
     if (doneBtn) {
@@ -527,29 +573,35 @@
     }
     const row = event.target.closest('.habit-row');
     if (row && canLog() && !event.target.closest('button')) {
+      activeSwipeRow = row;
       row.dataset.swipeStartX = String(event.clientX);
     }
   });
   document.addEventListener('pointermove', event => {
-    const row = event.target.closest('.habit-row');
+    const row = activeSwipeRow;
     if (!row || !row.dataset.swipeStartX) return;
-    const dx = Math.max(0, Math.min(96, event.clientX - Number(row.dataset.swipeStartX)));
-    if (dx > 12) {
-      row.classList.add('swiping');
+    const rawDx = event.clientX - Number(row.dataset.swipeStartX);
+    const dx = Math.max(-96, Math.min(96, rawDx));
+    if (Math.abs(dx) > 10) {
+      row.classList.toggle('swiping', dx > 10);
+      row.classList.toggle('swiping-left', dx < -10);
       row.style.transform = `translateX(${dx}px)`;
     }
   });
   const clearPointerGestures = event => {
     clearTimeout(holdTimer);
     document.querySelectorAll('.status-button.done.holding').forEach(el => el.classList.remove('holding'));
-    const row = event.target.closest?.('.habit-row') || document.querySelector('.habit-row.swiping');
+    const row = activeSwipeRow;
+    activeSwipeRow = null;
     if (row && row.dataset.swipeStartX) {
       const dx = event.clientX - Number(row.dataset.swipeStartX);
       delete row.dataset.swipeStartX;
-      row.classList.remove('swiping');
+      row.classList.remove('swiping', 'swiping-left');
       row.style.transform = '';
-      if (dx > 64 && row.dataset.habitRow) {
+      if (dx > 60 && row.dataset.habitRow) {
         commitHabitStatus(row.dataset.habitRow, 'done', { forceSet: true });
+      } else if (dx < -60 && row.dataset.habitRow) {
+        commitHabitStatus(row.dataset.habitRow, 'rescue', { forceSet: true });
       }
     }
   };
@@ -561,7 +613,28 @@
     if (button.dataset.view) { location.hash = button.dataset.view; setView(button.dataset.view); }
     if (button.dataset.close) $(`#${button.dataset.close}`).close();
     if (button.dataset.day) { selectedDay = Number(button.dataset.day); if (view !== 'today') { location.hash = 'today'; setView('today'); } else render(); }
+    if (button.id === 'palette-toggle') {
+      const cur = document.documentElement.dataset.palette || 'kyoto';
+      const idx = PALETTES.findIndex(p => p.id === cur);
+      const next = PALETTES[(idx + 1) % PALETTES.length];
+      applyPalette(next.id, true);
+    }
     if (button.dataset.categoryFilter) { category = button.dataset.categoryFilter; renderDaily(); icons(); }
+    if (button.dataset.mood && canLog()) {
+      const tag = `[${button.dataset.mood}]`;
+      const cur = (state.notes[selectedDay] || '').trim();
+      let nextNote = cur;
+      if (cur.includes(tag)) {
+        nextNote = cur.replace(tag, '').replace(/\s{2,}/g, ' ').trim();
+      } else {
+        nextNote = cur ? `${tag} ${cur}` : `${tag} `;
+      }
+      if (nextNote) state.notes[selectedDay] = nextNote.slice(0, 5000);
+      else delete state.notes[selectedDay];
+      save();
+      renderDaily();
+      icons();
+    }
     if (button.dataset.habit && canLog()) {
       if (holdTriggered && button.dataset.status === 'done') {
         holdTriggered = false;
@@ -999,6 +1072,30 @@
   $('#replay-onboarding')?.addEventListener('click', () => {
     $('#settings-dialog')?.close();
     openOnboarding(0);
+  });
+  function applyPalette(paletteId, announce = false) {
+    const p = PALETTES.find(item => item.id === paletteId) || PALETTES[0];
+    document.documentElement.dataset.palette = p.id;
+    const labelEl = $('#palette-name');
+    if (labelEl) labelEl.textContent = p.name;
+    try { localStorage.setItem(PALETTE_KEY, p.id); } catch {}
+    if (announce) toast(`Palette: ${p.label}`);
+  }
+  try { applyPalette(localStorage.getItem(PALETTE_KEY) || 'kyoto'); } catch { applyPalette('kyoto'); }
+  $('#today-ring')?.addEventListener('click', () => {
+    const nextRow = Array.from(document.querySelectorAll('.habit-row')).find(row => {
+      const id = row.dataset.habitRow;
+      const st = state.entries[selectedDay]?.[id];
+      return st !== 'done' && st !== 'rescue';
+    });
+    if (nextRow) {
+      nextRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      nextRow.classList.remove('focus-pulse');
+      void nextRow.offsetWidth;
+      nextRow.classList.add('focus-pulse');
+    } else {
+      toast('All rituals locked in for today!');
+    }
   });
   function applyTheme(theme) {
     const next = theme === 'dark' ? 'dark' : 'light';
